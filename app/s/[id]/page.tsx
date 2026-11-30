@@ -31,7 +31,7 @@ async function SharedChat({ params }: { params: Promise<{ id: string }> }) {
   return (
     <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
       <header className="space-y-2 pb-4 border-b border-border">
-        <div className="text-xs font-medium text-accent-strong">DocuChat AI · shared chat (read-only)</div>
+        <div className="flex items-center gap-2 text-xs font-medium text-accent-strong"><img src="/logo.svg" alt="" className="w-6 h-6" />DocuChat AI · shared chat (read-only)</div>
         <h1 className="text-xl font-bold text-heading">{data.title}</h1>
         <p className="text-xs text-muted">Shared on {new Date(data.created_at).toLocaleDateString("en-US", { dateStyle: "long" })}</p>
         {data.doc_names?.length > 0 && (
