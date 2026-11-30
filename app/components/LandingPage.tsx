@@ -35,7 +35,7 @@ export function LandingPage({ onGetStarted, onLoginClick }: LandingPageProps) {
     <div className="h-dvh overflow-y-auto overflow-x-hidden bg-background text-foreground flex flex-col font-sans selection:bg-accent/20">
       <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
         <div className="max-w-5xl mx-auto h-14 px-4 sm:px-6 flex items-center justify-between">
-          <span className="font-semibold text-base text-heading tracking-tight">DocuChat AI</span>
+          <span className="flex items-center gap-2 font-semibold text-base text-heading tracking-tight"><img src="/logo.svg" alt="" className="w-7 h-7" />DocuChat AI</span>
 
           <div className="hidden md:flex items-center gap-2">
             <a href="#features" className={`${ghostBtn} px-3 py-2 text-sm`}>Features</a>

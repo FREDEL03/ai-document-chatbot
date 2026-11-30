@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { UploadedDoc, Conversation } from "./types";
 import { MAX_DOCS } from "./types";
-import { FileText, Upload, Loader2, LogOut, X, Sparkles, RotateCcw, Eye, Plus, Trash2, MessageSquare, Download, Search, Link2, Library, Share2 } from "lucide-react";
+import { FileText, Upload, Loader2, LogOut, X, RotateCcw, Eye, Plus, Trash2, MessageSquare, Download, Search, Link2, Library, Share2 } from "lucide-react";
 
 type SidebarProps = {
   user: User | null;
@@ -68,9 +68,7 @@ export function Sidebar({
         {/* Brand / Logo */}
         <div className="p-5 border-b border-border flex items-center justify-between bg-card/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white">
-              <Sparkles className="w-5 h-5" />
-            </div>
+            <img src="/logo.svg" alt="" className="w-10 h-10" />
             <div>
               <h1 className="font-bold text-lg text-foreground tracking-tight">DocuChat AI</h1>
               <p className="text-xs text-muted font-medium truncate max-w-[140px]">{user?.email}</p>
