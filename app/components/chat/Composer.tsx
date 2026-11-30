@@ -191,10 +191,11 @@ export function Composer({
 
   // Call mode (hands-free): listen -> auto-send on silence -> speak the answer -> listen again.
   // shortcut: browser Web Speech + speechSynthesis only (Chrome/Edge/Safari), no barge-in; use headphones to avoid echo.
-  const [canCall] = useState(() => typeof window !== "undefined" && !!speechCtor() && "speechSynthesis" in window);
+  const [canCall] = useState(() => typeof window !== "undefined" && (!!speechCtor() || canRecord()) && "speechSynthesis" in window);
   const [callStatus, setCallStatus] = useState<string | null>(null);
   const callRef = useRef(false);
   const silentRef = useRef(0);
+  const recordCallRef = useRef(false); // browser speech service unavailable: record + transcribe instead
   const sendRef = useRef(handleSend);
   useEffect(() => {
     sendRef.current = handleSend;
@@ -205,10 +206,59 @@ export function Composer({
     setCallStatus(null);
     recRef.current?.abort();
     window.speechSynthesis.cancel();
+    recorderRef.current?.cancel();
+    recorderRef.current = null;
+  };
+
+  // No speech heard: try again, give up after 3 quiet rounds
+  const nothingHeard = () => {
+    if (++silentRef.current >= 3) {
+      endCall();
+      toast.info("Call ended: I didn't hear anything.");
+    } else listenOnce();
+  };
+
+  // Fallback when the browser speech service is blocked: record until you stop talking, transcribe on the server
+  const recordOnce = async () => {
+    setCallStatus("Listening...");
+    try {
+      const rec = await startRecorder({
+        onSilence: async (heard) => {
+          recorderRef.current = null;
+          if (!callRef.current) return rec.cancel();
+          if (!heard) {
+            rec.cancel();
+            return nothingHeard();
+          }
+          setCallStatus("Thinking...");
+          try {
+            const form = new FormData();
+            form.append("audio", await rec.stop(), "voice.wav");
+            form.append("language", language);
+            const res = await authFetch("/api/transcribe", { method: "POST", body: form });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || "Transcription failed");
+            if (!callRef.current) return;
+            if (data.text) {
+              silentRef.current = 0;
+              sendRef.current(undefined, data.text);
+            } else nothingHeard();
+          } catch (err) {
+            endCall();
+            toast.error((err as Error).message || "Call ended: voice input failed.");
+          }
+        },
+      });
+      recorderRef.current = rec;
+    } catch {
+      endCall();
+      toast.error("Couldn't access the microphone. Allow it in your browser's site settings.");
+    }
   };
 
   const listenOnce = () => {
     if (!callRef.current) return;
+    if (recordCallRef.current) return void recordOnce();
     setCallStatus("Listening...");
     const rec = new (speechCtor()!)();
     rec.lang = speechLang(language);
@@ -225,15 +275,17 @@ export function Composer({
     };
     rec.onerror = (e) => {
       if (e.error === "no-speech" || !callRef.current) return;
+      if (e.error === "network" && canRecord()) {
+        recordCallRef.current = true;
+        toast.info("Your browser's speech service isn't available, so I'll record and transcribe instead.");
+        return void recordOnce();
+      }
       endCall();
       toast.error(MIC_ERRORS[e.error] || "Call ended: voice input failed.");
     };
     rec.onend = () => {
       if (heard || !callRef.current) return;
-      if (++silentRef.current >= 3) {
-        endCall();
-        toast.info("Call ended: I didn't hear anything.");
-      } else listenOnce();
+      nothingHeard();
     };
     recRef.current = rec;
     try {
@@ -265,6 +317,7 @@ export function Composer({
   const startCall = () => {
     callRef.current = true;
     silentRef.current = 0;
+    recordCallRef.current = !speechCtor() || savedVoice() === "record";
     listenOnce();
   };
 

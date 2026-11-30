@@ -32,13 +32,43 @@ async function toWav(blob: Blob): Promise<Blob> {
 }
 
 /** Start recording the microphone. `stop()` resolves with a WAV blob; `cancel()` discards the recording. */
-export async function startRecorder() {
+export async function startRecorder(opts?: { onSilence?: (heardSpeech: boolean) => void }) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const rec = new MediaRecorder(stream);
   const chunks: Blob[] = [];
   rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
   rec.start();
-  const release = () => stream.getTracks().forEach((t) => t.stop());
+  let cleanup = () => {};
+  const release = () => {
+    cleanup();
+    stream.getTracks().forEach((t) => t.stop());
+  };
+
+  if (opts?.onSilence) {
+    // Voice activity check: fires once you stop talking (or never started talking within 8 s)
+    const ctx = new AudioContext();
+    const an = ctx.createAnalyser();
+    ctx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    const t0 = Date.now();
+    let heard = false;
+    let quietSince = t0;
+    const timer = setInterval(() => {
+      an.getByteTimeDomainData(buf);
+      const now = Date.now();
+      if (Math.max(...buf.map((v) => Math.abs(v - 128))) > 8) {
+        heard = true;
+        quietSince = now;
+      } else if ((heard && now - quietSince > 1200) || (!heard && now - t0 > 8000)) {
+        clearInterval(timer);
+        opts.onSilence!(heard);
+      }
+    }, 100);
+    cleanup = () => {
+      clearInterval(timer);
+      ctx.close().catch(() => {});
+    };
+  }
 
   return {
     stop: () =>
