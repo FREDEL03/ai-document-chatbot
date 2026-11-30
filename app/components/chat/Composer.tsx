@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import type { Message, UploadedDoc, Lang } from "./types";
 import { MAX_DOCS } from "./types";
-import { Send, Paperclip, Square, Mic, Loader2 } from "lucide-react";
+import { Send, Paperclip, Square, Mic, Loader2, Phone, PhoneOff } from "lucide-react";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { startRecorder } from "@/src/lib/record-audio";
 
@@ -189,6 +189,96 @@ export function Composer({
     else startRecording();
   };
 
+  // Call mode (hands-free): listen -> auto-send on silence -> speak the answer -> listen again.
+  // shortcut: browser Web Speech + speechSynthesis only (Chrome/Edge/Safari), no barge-in; use headphones to avoid echo.
+  const [canCall] = useState(() => typeof window !== "undefined" && !!speechCtor() && "speechSynthesis" in window);
+  const [callStatus, setCallStatus] = useState<string | null>(null);
+  const callRef = useRef(false);
+  const silentRef = useRef(0);
+  const sendRef = useRef(handleSend);
+  useEffect(() => {
+    sendRef.current = handleSend;
+  });
+
+  const endCall = () => {
+    callRef.current = false;
+    setCallStatus(null);
+    recRef.current?.abort();
+    window.speechSynthesis.cancel();
+  };
+
+  const listenOnce = () => {
+    if (!callRef.current) return;
+    setCallStatus("Listening...");
+    const rec = new (speechCtor()!)();
+    rec.lang = speechLang(language);
+    rec.interimResults = false;
+    rec.continuous = false;
+    let heard = false;
+    rec.onresult = (e) => {
+      const text = Array.from(e.results).map((r) => r[0].transcript).join("").trim();
+      if (!text) return;
+      heard = true;
+      silentRef.current = 0;
+      setCallStatus("Thinking...");
+      sendRef.current(undefined, text);
+    };
+    rec.onerror = (e) => {
+      if (e.error === "no-speech" || !callRef.current) return;
+      endCall();
+      toast.error(MIC_ERRORS[e.error] || "Call ended: voice input failed.");
+    };
+    rec.onend = () => {
+      if (heard || !callRef.current) return;
+      if (++silentRef.current >= 3) {
+        endCall();
+        toast.info("Call ended: I didn't hear anything.");
+      } else listenOnce();
+    };
+    recRef.current = rec;
+    try {
+      rec.start();
+    } catch {
+      endCall();
+    }
+  };
+
+  const speak = (text: string) => {
+    // Read plain text: drop code and markdown symbols; short sentences avoid Chrome cutting long utterances
+    const plain = text
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*[-*+]\s+/gm, "")
+      .replace(/[*_#`>|]/g, "");
+    const parts = (plain.match(/[^.!?\n]+[.!?]*/g) ?? []).map((s) => s.trim()).filter(Boolean);
+    if (!parts.length) return listenOnce();
+    setCallStatus("Speaking...");
+    window.speechSynthesis.cancel();
+    parts.forEach((p, i) => {
+      const u = new SpeechSynthesisUtterance(p);
+      u.lang = speechLang(language);
+      if (i === parts.length - 1) u.onend = u.onerror = listenOnce;
+      window.speechSynthesis.speak(u);
+    });
+  };
+
+  const startCall = () => {
+    callRef.current = true;
+    silentRef.current = 0;
+    listenOnce();
+  };
+
+  // A reply finished (or was stopped): speak it, then listen again
+  useEffect(() => {
+    if (!callRef.current) return;
+    if (generating) return;
+    const last = messages[messages.length - 1];
+    if (last?.sender === "ai") speak(last.text); // eslint-disable-line react-hooks/set-state-in-effect
+    else listenOnce();
+  }, [generating]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => endCall, []);
+
   // Prefer questions generated from the documents; fall back to generic ones
   const suggested = documents.flatMap((d) => d.questions ?? []).slice(0, 3);
   const quickPrompts = suggested.length
@@ -220,6 +310,14 @@ export function Composer({
 
         {/* Input Bar */}
         <div className="p-4 sm:p-5 border-t border-border bg-card/80">
+          {callStatus && (
+            <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between rounded-lg border border-accent/40 bg-accent/10 px-4 py-2 text-sm text-accent-strong">
+              <span className="flex items-center gap-2"><Phone className="w-4 h-4" aria-hidden />On a call - {callStatus}</span>
+              <button type="button" onClick={endCall} className="flex items-center gap-1.5 rounded-md bg-red-600 hover:bg-red-700 text-white px-3 py-1 text-xs font-medium cursor-pointer">
+                <PhoneOff className="w-3.5 h-3.5" aria-hidden />End
+              </button>
+            </div>
+          )}
           <form onSubmit={handleSend} className="max-w-3xl mx-auto">
             <div className="relative flex items-center bg-background border border-border focus-within:border-accent rounded-lg p-1.5 transition-all">
               <button
@@ -246,6 +344,17 @@ export function Composer({
                 disabled={generating}
                 className="flex-1 bg-transparent px-3 py-2 text-sm sm:text-base text-foreground placeholder-muted focus:outline-none disabled:opacity-60"
               />
+
+              {canCall && !callStatus && !generating && (
+                <button
+                  type="button"
+                  onClick={startCall}
+                  title="Start a voice call"
+                  className="p-2.5 rounded-lg text-muted hover:text-accent-strong hover:bg-card transition-colors cursor-pointer shrink-0"
+                >
+                  <Phone className="w-5 h-5" />
+                </button>
+              )}
 
               {micSupported && !generating && (
                 <button
