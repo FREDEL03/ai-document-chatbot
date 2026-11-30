@@ -7,7 +7,6 @@ import {
   Mail,
   Eye,
   EyeOff,
-  Sparkles,
   X,
   Loader2,
   CheckCircle2,
@@ -88,9 +87,7 @@ export function AuthModal({ isOpen, onClose, onSuccess, initialMode = "login" }:
 
         {/* Header Icon & Title */}
         <div className="text-center mb-6">
-          <div className="w-12 h-12 rounded-lg bg-accent mx-auto flex items-center justify-center mb-3.5 text-white">
-            <Sparkles className="w-6 h-6" />
-          </div>
+          <img src="/logo.svg" alt="" className="w-12 h-12 mx-auto mb-3.5" />
           <h2 className="text-2xl font-bold text-foreground tracking-tight">
             {mode === "login" ? "Welcome back" : "Create an account"}
           </h2>
