@@ -14,7 +14,7 @@ export const markdownComponents = {
     </h2>
   ),
   h3: ({ children }: P) => (
-    <h3 className="text-xs sm:text-sm font-semibold text-[#5B6CFF] mt-2.5 mb-1 tracking-wide">
+    <h3 className="text-xs sm:text-sm font-semibold text-heading mt-2.5 mb-1">
       {children}
     </h3>
   ),
@@ -24,12 +24,12 @@ export const markdownComponents = {
     </p>
   ),
   ul: ({ children }: P) => (
-    <ul className="my-2 space-y-1.5 pl-5 list-disc marker:text-[#5B6CFF] text-[13.5px] sm:text-[14.5px]">
+    <ul className="my-2 space-y-1.5 pl-5 list-disc marker:text-muted text-[13.5px] sm:text-[14.5px]">
       {children}
     </ul>
   ),
   ol: ({ children }: P) => (
-    <ol className="my-2 space-y-1.5 pl-5 list-decimal marker:text-[#5B6CFF] marker:font-semibold text-[13.5px] sm:text-[14.5px]">
+    <ol className="my-2 space-y-1.5 pl-5 list-decimal marker:text-muted marker:font-semibold text-[13.5px] sm:text-[14.5px]">
       {children}
     </ol>
   ),
@@ -39,17 +39,17 @@ export const markdownComponents = {
     </li>
   ),
   strong: ({ children }: P) => (
-    <strong className="font-semibold text-accent-strong bg-[#5B6CFF]/10 px-1 py-0.5 rounded">
+    <strong className="font-semibold">
       {children}
     </strong>
   ),
   blockquote: ({ children }: P) => (
-    <blockquote className="my-2.5 pl-3.5 py-1.5 border-l-3 border-[#5B6CFF] bg-surface/80 rounded-r-xl text-xs sm:text-[13.5px] text-muted italic">
+    <blockquote className="my-2.5 pl-3.5 py-1.5 border-l-3 border-accent bg-surface/80 rounded-r-xl text-xs sm:text-[13.5px] text-muted italic">
       {children}
     </blockquote>
   ),
   table: ({ children }: P) => (
-    <div className="my-3 overflow-x-auto rounded-xl border border-border shadow-xs">
+    <div className="my-3 overflow-x-auto rounded-lg border border-border">
       <table className="min-w-full divide-y divide-border text-xs sm:text-[13px]">
         {children}
       </table>
@@ -75,7 +75,7 @@ export const markdownComponents = {
     const isBlock = /language-/.test(className || "") || String(children).includes("\n");
     if (!isBlock) {
       return (
-        <code className="bg-surface text-[#5B6CFF] font-mono text-[12px] px-1.5 py-0.5 rounded-md border border-border/80 font-medium" {...props}>
+        <code className="bg-surface text-foreground font-mono text-[12px] px-1.5 py-0.5 rounded-md border border-border/80 font-medium" {...props}>
           {children}
         </code>
       );
@@ -87,7 +87,7 @@ export const markdownComponents = {
     );
   },
   pre: ({ children }: P) => (
-    <pre className="my-2.5 p-3.5 rounded-xl bg-[#202024] text-[#FAFAF9] font-mono text-xs overflow-x-auto border border-[#2B2B2E] shadow-xs leading-relaxed">
+    <pre className="my-2.5 p-3.5 rounded-md bg-[#202024] text-[#FAFAF9] font-mono text-xs overflow-x-auto border border-[#2B2B2E] leading-relaxed">
       {children}
     </pre>
   ),
@@ -96,7 +96,7 @@ export const markdownComponents = {
   img: () => null,
   a: ({ href, children }: P & { href?: string }) =>
     href && /^https?:\/\//i.test(href) ? (
-      <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-[#5B6CFF] underline underline-offset-2">
+      <a href={href} target="_blank" rel="noopener noreferrer nofollow" className="text-accent-strong underline underline-offset-2">
         {children}
       </a>
     ) : (

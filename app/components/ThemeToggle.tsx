@@ -27,7 +27,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       title={dark ? "Switch to light mode" : "Switch to dark mode"}
-      className="p-2 rounded-full bg-card border border-border text-muted hover:text-foreground shadow-xs transition-colors cursor-pointer"
+      className="p-2 rounded-full bg-card border border-border text-muted hover:text-foreground transition-colors cursor-pointer"
     >
       {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
     </button>

@@ -58,7 +58,7 @@ export function FileViewer({ url, name, fallbackText }: { url: string; name: str
     <div className="flex-1 overflow-auto bg-card relative">
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-card/80 z-10">
-          <Loader2 className="w-7 h-7 text-[#5B6CFF] animate-spin" />
+          <Loader2 className="w-7 h-7 text-accent-strong animate-spin" />
         </div>
       )}
       {ext === "docx" && !failed && <div ref={box} className="docx-viewer" />}

@@ -7,7 +7,7 @@ import type { Lang } from "@/app/components/chat/types";
 export function LanguageSelect({ value, onChange }: { value: Lang; onChange: (v: Lang) => void }) {
   return (
     <label
-      className="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-card border border-border text-xs font-medium text-foreground shadow-xs"
+      className="flex items-center gap-1.5 pl-2.5 pr-1 py-1 rounded-full bg-card border border-border text-xs font-medium text-foreground"
       title="Language for AI answers and voice input"
     >
       <Languages className="w-3.5 h-3.5 text-muted" />

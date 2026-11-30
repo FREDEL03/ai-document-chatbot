@@ -307,7 +307,7 @@ export default function Home() {
         ...prev,
         {
           id: Date.now() + 1,
-          text: `❌ ${error?.message || "Sorry, I couldn't process your request. Please try again."}`,
+          text: `${error?.message || "Sorry, I couldn't process your request. Please try again."}`,
           sender: "ai",
           timestamp: timeString,
         },
@@ -710,7 +710,7 @@ export default function Home() {
     return (
       <div className="h-screen bg-background flex items-center justify-center text-muted">
         <div className="flex items-center gap-3">
-          <Loader2 className="w-5 h-5 text-[#5B6CFF] animate-spin" />
+          <Loader2 className="w-5 h-5 text-accent-strong animate-spin" />
           <span className="text-sm font-medium">Loading DocuChat AI...</span>
         </div>
       </div>
@@ -752,8 +752,8 @@ export default function Home() {
 
       {/* Drag & Drop Visual Overlay */}
       {isDragActive && (
-        <div className="absolute inset-0 z-50 bg-user-bubble/90 backdrop-blur-sm border-2 border-dashed border-[#5B6CFF] flex flex-col items-center justify-center pointer-events-none animate-in fade-in duration-150">
-          <div className="p-4 rounded-2xl bg-[#5B6CFF]/15 border border-[#5B6CFF]/30 text-[#5B6CFF] mb-3 animate-bounce">
+        <div className="absolute inset-0 z-50 bg-user-bubble/90 border-2 border-dashed border-accent flex flex-col items-center justify-center pointer-events-none">
+          <div className="p-4 rounded-lg bg-accent/15 border border-accent/30 text-accent-strong mb-3">
             <Upload className="w-10 h-10" />
           </div>
           <p className="text-xl font-bold text-foreground">Drop your document here</p>
@@ -765,7 +765,7 @@ export default function Home() {
       {sidebarOpen && (
         <div
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-[#2B2B2E]/40 z-40 backdrop-blur-xs sm:hidden"
+          className="fixed inset-0 bg-foreground/40 z-40 sm:hidden"
         />
       )}
 
@@ -799,7 +799,7 @@ export default function Home() {
       {/* Main Chat Panel */}
       <main className="flex-1 flex flex-col bg-background relative">
         {/* Header Bar */}
-        <header className="h-16 border-b border-border bg-card/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+        <header className="h-16 border-b border-border bg-card/80 px-3 sm:px-6 flex items-center justify-between gap-2 shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
@@ -815,7 +815,7 @@ export default function Home() {
                   <button
                     onClick={() => handleViewDocument()}
                     title="Click to view active document preview"
-                    className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-[#5B6CFF]/10 text-[#5B6CFF] border border-[#5B6CFF]/20 max-w-[240px] truncate transition-colors cursor-pointer hover:bg-[#5B6CFF]/15"
+                    className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-accent/10 text-accent-strong border border-accent/20 max-w-[240px] truncate transition-colors cursor-pointer hover:bg-accent/15"
                   >
                     <FileText className="w-3.5 h-3.5 shrink-0" />
                     <span className="truncate">{currentDocument || `${documents.length} documents`}</span>
@@ -828,8 +828,8 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap bg-card border border-border text-xs font-medium text-foreground shadow-xs">
-              <span className={`w-2 h-2 rounded-full ${documents.length > 0 ? "bg-emerald-500 animate-pulse" : "bg-blue-500"}`} />
+            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap bg-card border border-border text-xs font-medium text-foreground">
+              <span className={`w-2 h-2 rounded-full ${documents.length > 0 ? "bg-emerald-500" : "bg-blue-500"}`} />
               <span className="sm:hidden">
                 {documents.length === 0 ? "Chat" : documents.length === 1 ? "1 doc" : `${documents.length} docs`}
               </span>

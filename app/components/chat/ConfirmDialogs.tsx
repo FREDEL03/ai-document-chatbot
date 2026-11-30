@@ -29,9 +29,9 @@ export function ConfirmDialogs({
   return (
 <>
       {showClearConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2B2E]/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
@@ -44,14 +44,14 @@ export function ConfirmDialogs({
               <button
                 type="button"
                 onClick={() => setShowClearConfirm(false)}
-                className="py-2.5 px-4 rounded-xl border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-lg border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleClearChat}
-                className="py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white shadow-md shadow-amber-600/25 transition-all cursor-pointer flex items-center justify-center"
+                className="py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
               >
                 Clear Chat
               </button>
@@ -62,9 +62,9 @@ export function ConfirmDialogs({
 
       {/* Sign Out Confirmation Dialog */}
       {showSignOutConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2B2E]/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
               <LogOut className="w-6 h-6" />
             </div>
             <div>
@@ -78,7 +78,7 @@ export function ConfirmDialogs({
                 type="button"
                 disabled={signingOut}
                 onClick={() => setShowSignOutConfirm(false)}
-                className="py-2.5 px-4 rounded-xl border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                className="py-2.5 px-4 rounded-lg border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -86,7 +86,7 @@ export function ConfirmDialogs({
                 type="button"
                 disabled={signingOut}
                 onClick={handleSignOut}
-                className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow-md shadow-red-600/25 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
+                className="py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold text-white transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 {signingOut ? (
                   <>
@@ -104,9 +104,9 @@ export function ConfirmDialogs({
 
       {/* Delete Single File Confirmation Dialog */}
       {fileToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2B2E]/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
               <Trash2 className="w-6 h-6" />
             </div>
             <div>
@@ -119,14 +119,14 @@ export function ConfirmDialogs({
               <button
                 type="button"
                 onClick={() => setFileToDelete(null)}
-                className="py-2.5 px-4 rounded-xl border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-lg border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmRemoveDocument}
-                className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow-md shadow-red-600/25 transition-all cursor-pointer flex items-center justify-center"
+                className="py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
               >
                 Remove File
               </button>
@@ -137,9 +137,9 @@ export function ConfirmDialogs({
 
       {/* Clear All Files Confirmation Dialog */}
       {showClearFilesConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2B2E]/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
               <AlertTriangle className="w-6 h-6" />
             </div>
             <div>
@@ -152,14 +152,14 @@ export function ConfirmDialogs({
               <button
                 type="button"
                 onClick={() => setShowClearFilesConfirm(false)}
-                className="py-2.5 px-4 rounded-xl border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-lg border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmClearAllDocuments}
-                className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow-md shadow-red-600/25 transition-all cursor-pointer flex items-center justify-center"
+                className="py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
               >
                 Clear All
               </button>
@@ -170,9 +170,9 @@ export function ConfirmDialogs({
 
       {/* Delete Conversation Confirmation Dialog */}
       {convoToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2B2B2E]/40 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-2xl text-center space-y-4">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/40">
+          <div className="w-full max-w-sm rounded-lg border border-border bg-card p-6 text-center space-y-4">
+            <div className="w-12 h-12 mx-auto rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center">
               <Trash2 className="w-6 h-6" />
             </div>
             <div>
@@ -185,14 +185,14 @@ export function ConfirmDialogs({
               <button
                 type="button"
                 onClick={() => setConvoToDelete(null)}
-                className="py-2.5 px-4 rounded-xl border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="py-2.5 px-4 rounded-lg border border-border bg-surface hover:bg-card text-xs font-semibold text-foreground transition-colors cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={confirmDeleteConversation}
-                className="py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white shadow-md shadow-red-600/25 transition-all cursor-pointer flex items-center justify-center"
+                className="py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-500 text-xs font-semibold text-white transition-all cursor-pointer flex items-center justify-center"
               >
                 Delete
               </button>

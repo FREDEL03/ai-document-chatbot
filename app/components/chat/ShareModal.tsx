@@ -93,27 +93,27 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
   const hasQuestion = messages.some((m) => m.sender === "user");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2B2B2E]/40 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-lg max-h-[88vh] bg-card border border-border rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-foreground/40">
+      <div className="w-full max-w-lg max-h-[88vh] bg-card border border-border rounded-lg p-5 sm:p-6 flex flex-col">
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-border shrink-0">
           <div>
             <h3 className="text-base font-semibold text-foreground">Share this chat</h3>
             <p className="text-[11px] text-muted">Creates a read-only link to a snapshot of the conversation.</p>
           </div>
-          <button onClick={onClose} className="p-2 text-muted hover:text-foreground rounded-xl hover:bg-surface cursor-pointer">
+          <button onClick={onClose} className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         <div className="pt-4 space-y-3 shrink-0">
-          <p className="text-xs text-foreground bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 leading-relaxed">
+          <p className="text-xs text-foreground bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 leading-relaxed">
             <span className="font-semibold">Anyone with the link can read this chat</span>, including your questions, the answers, and the names of
             your documents. The document files themselves are not shared. Later messages won&apos;t appear in the link. You can delete it any time.
           </p>
           <button
             onClick={create}
             disabled={creating || !hasQuestion}
-            className="w-full py-2.5 rounded-xl bg-[#5B6CFF] hover:bg-[#4a5be8] text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer flex items-center justify-center gap-2"
           >
             {creating ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Link2 className="w-3.5 h-3.5" />}
             {hasQuestion ? "Create link and copy" : "Ask a question first"}
@@ -126,13 +126,13 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
             <p className="text-xs text-red-600">{error}</p>
           ) : shares === null ? (
             <div className="flex items-center gap-2 py-4 text-muted text-xs">
-              <Loader2 className="w-4 h-4 animate-spin text-[#5B6CFF]" /> Loading...
+              <Loader2 className="w-4 h-4 animate-spin text-accent-strong" /> Loading...
             </div>
           ) : shares.length === 0 ? (
             <p className="text-xs text-muted py-2">You haven&apos;t shared anything yet.</p>
           ) : (
             shares.map((s) => (
-              <div key={s.id} className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-border bg-background">
+              <div key={s.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-background">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-foreground truncate" title={s.title}>
                     {s.title}
@@ -140,7 +140,7 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
                   <p className="text-[10px] text-muted">{new Date(s.created_at).toLocaleDateString()}</p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
-                  <button onClick={() => copy(s.id)} className="p-1.5 text-[#5B6CFF] hover:bg-[#5B6CFF]/10 rounded-md cursor-pointer" title="Copy link">
+                  <button onClick={() => copy(s.id)} className="p-1.5 text-accent-strong hover:bg-accent/10 rounded-md cursor-pointer" title="Copy link">
                     <Copy className="w-3.5 h-3.5" />
                   </button>
                   <button onClick={() => revoke(s.id)} className="p-1.5 text-muted hover:text-red-600 hover:bg-red-50 rounded-md cursor-pointer" title="Delete link">

@@ -209,7 +209,7 @@ export function Composer({
                 <button
                   key={index}
                   onClick={() => handleSend(undefined, prompt)}
-                  className="text-xs bg-card hover:bg-surface border border-border hover:border-[#5B6CFF]/40 text-foreground py-1.5 px-3 rounded-full text-left transition-colors cursor-pointer shadow-xs"
+                  className="text-xs bg-card hover:bg-surface border border-border hover:border-accent/40 text-foreground py-1.5 px-3 rounded-full text-left transition-colors cursor-pointer"
                 >
                   {prompt} →
                 </button>
@@ -219,15 +219,15 @@ export function Composer({
         )}
 
         {/* Input Bar */}
-        <div className="p-4 sm:p-5 border-t border-border bg-card/80 backdrop-blur-md">
+        <div className="p-4 sm:p-5 border-t border-border bg-card/80">
           <form onSubmit={handleSend} className="max-w-3xl mx-auto">
-            <div className="relative flex items-center bg-background border border-border focus-within:border-[#5B6CFF] rounded-2xl p-1.5 shadow-sm transition-all">
+            <div className="relative flex items-center bg-background border border-border focus-within:border-accent rounded-lg p-1.5 transition-all">
               <button
                 type="button"
                 onClick={openFileDialog}
                 disabled={uploading || documents.length >= MAX_DOCS}
                 title={documents.length >= MAX_DOCS ? `Limit reached (${MAX_DOCS}/${MAX_DOCS})` : "Attach document"}
-                className="p-2.5 text-muted hover:text-[#5B6CFF] hover:bg-card rounded-xl transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                className="p-2.5 text-muted hover:text-accent-strong hover:bg-card rounded-lg transition-colors cursor-pointer shrink-0 disabled:opacity-40"
               >
                 <Paperclip className="w-5 h-5" />
               </button>
@@ -255,8 +255,8 @@ export function Composer({
                   title={
                     transcribing ? "Transcribing..." : listening ? (mode === "record" ? "Tap to stop and transcribe" : "Stop listening") : "Speak your question"
                   }
-                  className={`p-2.5 rounded-xl transition-colors cursor-pointer shrink-0 disabled:cursor-wait ${
-                    listening ? "bg-red-500 text-white animate-pulse" : "text-muted hover:text-[#5B6CFF] hover:bg-card"
+                  className={`p-2.5 rounded-lg transition-colors cursor-pointer shrink-0 disabled:cursor-wait ${
+                    listening ? "bg-red-600 text-white" : "text-muted hover:text-accent-strong hover:bg-card"
                   }`}
                 >
                   {transcribing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Mic className="w-5 h-5" />}
@@ -268,7 +268,7 @@ export function Composer({
                   type="button"
                   onClick={onStop}
                   title="Stop generating"
-                  className="p-2.5 bg-[#2B2B2E] hover:bg-black text-white rounded-xl transition-all cursor-pointer shrink-0"
+                  className="p-2.5 bg-foreground hover:bg-heading text-background rounded-lg transition-colors cursor-pointer shrink-0"
                 >
                   <Square className="w-4 h-4 fill-current" />
                 </button>
@@ -276,7 +276,7 @@ export function Composer({
                 <button
                   type="submit"
                   disabled={!message.trim()}
-                  className="p-2.5 bg-[#5B6CFF] hover:bg-[#4a5be8] disabled:bg-border text-white disabled:text-muted rounded-xl transition-all disabled:cursor-not-allowed cursor-pointer shrink-0"
+                  className="p-2.5 bg-accent hover:bg-accent-hover disabled:bg-border text-white disabled:text-muted rounded-lg transition-all disabled:cursor-not-allowed cursor-pointer shrink-0"
                 >
                   <Send className="w-4 h-4" />
                 </button>

@@ -82,14 +82,14 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
   const full = documents.length >= maxDocs;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2B2B2E]/40 backdrop-blur-md animate-in fade-in duration-150">
-      <div className="w-full max-w-2xl max-h-[88vh] bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-foreground/40">
+      <div className="w-full max-w-2xl max-h-[88vh] bg-card border border-border rounded-lg p-4 sm:p-6 flex flex-col">
         <div className="flex items-center justify-between gap-3 pb-3 border-b border-border shrink-0">
           <div>
             <h3 className="text-base font-semibold text-foreground">Document Library</h3>
             <p className="text-[11px] text-muted">Everything you&apos;ve uploaded. Tag files and add them to this chat.</p>
           </div>
-          <button onClick={onClose} className="p-2 text-muted hover:text-foreground rounded-xl hover:bg-surface cursor-pointer">
+          <button onClick={onClose} className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -102,7 +102,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by file name..."
-              className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-background border border-border focus:border-[#5B6CFF] focus:outline-none text-xs text-foreground placeholder-muted"
+              className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-background border border-border focus:border-accent focus:outline-none text-xs text-foreground placeholder-muted"
             />
           </div>
           {tagCounts.length > 0 && (
@@ -110,7 +110,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
               <button
                 onClick={() => setActiveTag(null)}
                 className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
-                  activeTag === null ? "bg-[#5B6CFF] text-white border-[#5B6CFF]" : "bg-card text-muted border-border hover:text-foreground"
+                  activeTag === null ? "bg-accent text-white border-accent" : "bg-card text-muted border-border hover:text-foreground"
                 }`}
               >
                 All
@@ -120,7 +120,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
                   key={tag}
                   onClick={() => setActiveTag(activeTag === tag ? null : tag)}
                   className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
-                    activeTag === tag ? "bg-[#5B6CFF] text-white border-[#5B6CFF]" : "bg-card text-muted border-border hover:text-foreground"
+                    activeTag === tag ? "bg-accent text-white border-accent" : "bg-card text-muted border-border hover:text-foreground"
                   }`}
                 >
                   {tag} <span className="opacity-70">{n}</span>
@@ -140,7 +140,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
             <p className="text-xs text-red-600 p-3">{error}</p>
           ) : docs === null ? (
             <div className="flex items-center justify-center gap-2 py-10 text-muted text-xs">
-              <Loader2 className="w-4 h-4 animate-spin text-[#5B6CFF]" /> Loading your documents...
+              <Loader2 className="w-4 h-4 animate-spin text-accent-strong" /> Loading your documents...
             </div>
           ) : shown.length === 0 ? (
             <p className="text-xs text-muted text-center py-10">
@@ -150,10 +150,10 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
             shown.map((doc) => {
               const inChat = documents.some((d) => d.id === doc.id);
               return (
-                <div key={doc.id} className="p-3 rounded-xl border border-border bg-background space-y-2">
+                <div key={doc.id} className="p-3 rounded-lg border border-border bg-background space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2 min-w-0">
-                      <div className="w-7 h-7 rounded-lg bg-[#5B6CFF]/10 text-[#5B6CFF] flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-accent/10 text-accent-strong flex items-center justify-center shrink-0">
                         <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
@@ -169,7 +169,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
                       onClick={() => onAdd({ id: doc.id, name: doc.name, size: doc.size })}
                       disabled={inChat || full}
                       title={inChat ? "Already in this chat" : full ? `This chat already has ${maxDocs} documents` : "Add to this chat"}
-                      className="shrink-0 px-2.5 py-1 rounded-lg bg-[#5B6CFF] hover:bg-[#4a5be8] text-white text-[11px] font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-accent hover:bg-accent-hover text-white text-[11px] font-medium disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                     >
                       {inChat ? "In chat" : "Add to chat"}
                     </button>
@@ -180,13 +180,13 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
                       {doc.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full bg-[#5B6CFF]/10 text-[#5B6CFF] text-[11px] font-medium"
+                          className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-full bg-accent/10 text-accent-strong text-[11px] font-medium"
                         >
                           <Tag className="w-2.5 h-2.5" />
                           {tag}
                           <button
                             onClick={() => saveTags(doc, doc.tags.filter((t) => t !== tag))}
-                            className="p-0.5 rounded-full hover:bg-[#5B6CFF]/20 cursor-pointer"
+                            className="p-0.5 rounded-full hover:bg-accent/20 cursor-pointer"
                             title={`Remove tag "${tag}"`}
                           >
                             <X className="w-2.5 h-2.5" />
@@ -208,7 +208,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
                           }}
                           onBlur={() => commitDraft(doc)}
                           placeholder="tag name"
-                          className="w-24 px-2 py-0.5 rounded-full bg-card border border-[#5B6CFF] focus:outline-none text-[11px] text-foreground"
+                          className="w-24 px-2 py-0.5 rounded-full bg-card border border-accent focus:outline-none text-[11px] text-foreground"
                         />
                       ) : (
                         doc.tags.length < 10 && (
@@ -217,7 +217,7 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
                               setEditingId(doc.id);
                               setDraft("");
                             }}
-                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border border-dashed border-border text-[11px] text-muted hover:text-foreground hover:border-[#5B6CFF] cursor-pointer"
+                            className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full border border-dashed border-border text-[11px] text-muted hover:text-foreground hover:border-accent cursor-pointer"
                           >
                             <Plus className="w-2.5 h-2.5" /> tag
                           </button>

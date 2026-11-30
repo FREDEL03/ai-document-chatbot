@@ -38,8 +38,8 @@ export function MessageList({
           {messages.length === 0 ? (
             <div className="h-full flex items-center justify-center p-4">
               <div className="max-w-md text-center space-y-3">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#5B6CFF]/10 border border-[#5B6CFF]/20 flex items-center justify-center text-[#5B6CFF]">
-                  <Sparkles className="w-7 h-7" />
+                <div className="w-10 h-10 mx-auto rounded-lg bg-surface border border-border flex items-center justify-center text-muted">
+                  <Sparkles className="w-5 h-5" />
                 </div>
                 <h3 className="text-xl font-bold text-foreground">How can I help you today?</h3>
                 <p className="text-sm text-muted">
@@ -58,10 +58,10 @@ export function MessageList({
                 >
                   {/* Avatar */}
                   <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 text-xs font-bold mt-0.5 ${
+                    className={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 text-xs font-semibold mt-0.5 ${
                       msg.sender === "user"
-                        ? "bg-[#5B6CFF] text-white shadow-sm"
-                        : "bg-card text-[#5B6CFF] border border-border shadow-xs"
+                        ? "bg-surface text-muted border border-border"
+                        : "bg-surface text-muted border border-border"
                     }`}
                   >
                     {msg.sender === "user" ? "U" : <Sparkles className="w-4 h-4" />}
@@ -69,12 +69,12 @@ export function MessageList({
 
                   {/* Message Bubble */}
                   {msg.sender === "user" ? (
-                    <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-xs px-4 py-2.5 shadow-xs bg-[#5B6CFF] text-white">
+                    <div className="max-w-[85%] sm:max-w-[75%] rounded-lg px-4 py-2.5 bg-user-bubble text-foreground">
                       <p className="text-sm sm:text-[14.5px] leading-relaxed whitespace-pre-wrap font-normal">
                         {msg.text}
                       </p>
                       {msg.timestamp && (
-                        <div className="text-[10px] text-right font-medium text-white/80 pt-1">
+                        <div className="text-[10px] text-right font-medium text-muted pt-1">
                           {msg.timestamp}
                         </div>
                       )}
@@ -83,7 +83,7 @@ export function MessageList({
                           <button
                             type="button"
                             onClick={onEditLast}
-                            className="inline-flex items-center gap-1 text-[11px] text-white/80 hover:text-white cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[11px] text-muted hover:text-foreground cursor-pointer"
                             title="Edit this question"
                           >
                             <Pencil className="w-3 h-3" />
@@ -93,11 +93,11 @@ export function MessageList({
                       )}
                     </div>
                   ) : (
-                    <div className="max-w-[92%] sm:max-w-[85%] bg-card border border-border rounded-2xl rounded-tl-xs p-4 sm:p-5 shadow-xs space-y-2 text-foreground">
+                    <div className="max-w-[92%] sm:max-w-[85%] space-y-2 text-foreground">
                       {/* AI Header Bar */}
                       <div className="flex items-center justify-between pb-2 border-b border-border/70 text-xs">
-                        <div className="flex items-center gap-2 text-[11px] font-semibold text-[#5B6CFF]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#5B6CFF]" />
+                        <div className="flex items-center gap-2 text-[11px] font-semibold text-muted">
+                         
                           <span>DocuChat AI</span>
                           {msg.cached && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/10 text-amber-700 border border-amber-500/25">
@@ -163,7 +163,7 @@ export function MessageList({
                                 key={i}
                                 type="button"
                                 onClick={() => handleViewDocument(doc, s.p)}
-                                className="inline-flex items-center gap-1 max-w-[220px] px-2 py-0.5 rounded-md border border-border bg-background hover:bg-surface text-[11px] text-[#5B6CFF] cursor-pointer"
+                                className="inline-flex items-center gap-1 max-w-[220px] px-2 py-0.5 rounded-md border border-border bg-background hover:bg-surface text-[11px] text-accent-strong cursor-pointer"
                                 title={s.p ? `${doc.name} — page ${s.p}` : doc.name}
                               >
                                 <FileText className="w-3 h-3 shrink-0" />
@@ -187,14 +187,14 @@ export function MessageList({
               {/* Typing indicator */}
               {loading && (
                 <div data-no-export className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-card text-[#5B6CFF] border border-border flex items-center justify-center shrink-0 shadow-xs">
-                    <Loader2 className="w-4 h-4 animate-spin text-[#5B6CFF]" />
+                  <div className="w-8 h-8 rounded-lg bg-surface text-muted border border-border flex items-center justify-center shrink-0">
+                    <Loader2 className="w-4 h-4 animate-spin" />
                   </div>
-                  <div className="bg-card border border-border rounded-2xl rounded-tl-xs px-4 py-3 shadow-xs">
+                  <div className="py-3">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-[#5B6CFF] animate-bounce" />
-                      <span className="w-2 h-2 rounded-full bg-[#5B6CFF] animate-bounce [animation-delay:0.2s]" />
-                      <span className="w-2 h-2 rounded-full bg-[#5B6CFF] animate-bounce [animation-delay:0.4s]" />
+                      <span className="w-2 h-2 rounded-full bg-accent animate-bounce" />
+                      <span className="w-2 h-2 rounded-full bg-accent animate-bounce [animation-delay:0.2s]" />
+                      <span className="w-2 h-2 rounded-full bg-accent animate-bounce [animation-delay:0.4s]" />
                     </div>
                   </div>
                 </div>

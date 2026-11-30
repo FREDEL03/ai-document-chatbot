@@ -76,11 +76,11 @@ export function DocModal({
     );
 
   return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#2B2B2E]/40 backdrop-blur-md animate-in fade-in duration-150">
-          <div className="w-full max-w-5xl h-[92vh] bg-card border border-border rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-foreground/40">
+          <div className="w-full max-w-5xl h-[92vh] bg-card border border-border rounded-lg p-4 sm:p-6 flex flex-col">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 sm:pb-4 border-b border-border shrink-0">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[#5B6CFF]/10 text-[#5B6CFF] flex items-center justify-center shrink-0 border border-[#5B6CFF]/20">
+                <div className="w-9 h-9 rounded-lg bg-accent/10 text-accent-strong flex items-center justify-center shrink-0 border border-accent/20">
                   <FileText className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -92,7 +92,7 @@ export function DocModal({
                           const selected = documents.find((d) => d.name === e.target.value);
                           if (selected) handleViewDocument(selected);
                         }}
-                        className="text-xs sm:text-sm font-semibold text-foreground bg-surface hover:bg-border border border-border rounded-xl px-2.5 py-1 cursor-pointer focus:outline-none max-w-[260px] truncate"
+                        className="text-xs sm:text-sm font-semibold text-foreground bg-surface hover:bg-border border border-border rounded-lg px-2.5 py-1 cursor-pointer focus:outline-none max-w-[260px] truncate"
                       >
                         {documents.map((d) => (
                           <option key={d.id} value={d.name}>
@@ -111,13 +111,13 @@ export function DocModal({
               </div>
 
               {/* View Toggle Tabs */}
-              <div className="flex items-center gap-1 p-1 bg-surface rounded-xl border border-border">
+              <div className="flex items-center gap-1 p-1 bg-surface rounded-lg border border-border">
                 <button
                   type="button"
                   onClick={() => setDocModalTab("visual")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                     docModalTab === "visual"
-                      ? "bg-card text-foreground shadow-xs"
+                      ? "bg-card text-foreground"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -129,7 +129,7 @@ export function DocModal({
                   onClick={() => setDocModalTab("text")}
                   className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
                     docModalTab === "text"
-                      ? "bg-card text-foreground shadow-xs"
+                      ? "bg-card text-foreground"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -145,7 +145,7 @@ export function DocModal({
                       href={docUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-border text-xs font-medium text-foreground transition-colors"
+                      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-border text-xs font-medium text-foreground transition-colors"
                       title="Open in new tab"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export function DocModal({
                     <a
                       href={docUrl}
                       download={currentDocument || "document"}
-                      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface hover:bg-border text-xs font-medium text-foreground transition-colors"
+                      className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface hover:bg-border text-xs font-medium text-foreground transition-colors"
                       title="Download file"
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -164,7 +164,7 @@ export function DocModal({
                 )}
                 <button
                   onClick={() => setShowDocModal(false)}
-                  className="p-2 text-muted hover:text-foreground rounded-xl hover:bg-surface transition-colors cursor-pointer"
+                  className="p-2 text-muted hover:text-foreground rounded-lg hover:bg-surface transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -182,13 +182,13 @@ export function DocModal({
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search in this document..."
-                      className="w-full pl-9 pr-3 py-1.5 rounded-xl bg-background border border-border focus:border-[#5B6CFF] focus:outline-none text-xs text-foreground placeholder-muted"
+                      className="w-full pl-9 pr-3 py-1.5 rounded-lg bg-background border border-border focus:border-accent focus:outline-none text-xs text-foreground placeholder-muted"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={searching || query.trim().length < 2}
-                    className="px-3 py-1.5 rounded-xl bg-[#5B6CFF] hover:bg-[#4a5be8] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer flex items-center gap-1.5"
+                    className="px-3 py-1.5 rounded-lg bg-accent hover:bg-accent-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium cursor-pointer flex items-center gap-1.5"
                   >
                     {searching && <Loader2 className="w-3 h-3 animate-spin" />}
                     Search
@@ -196,14 +196,14 @@ export function DocModal({
                 </form>
                 {searchError && <p className="text-[11px] text-red-600 pt-1.5">{searchError}</p>}
                 {results && (
-                  <div className="mt-2 max-h-36 overflow-y-auto rounded-xl border border-border bg-card divide-y divide-border/70">
+                  <div className="mt-2 max-h-36 overflow-y-auto rounded-lg border border-border bg-card divide-y divide-border/70">
                     {results.length === 0 ? (
                       <p className="p-2.5 text-[11px] text-muted">No matches for &quot;{query.trim()}&quot;.</p>
                     ) : (
                       results.map((r, i) => {
                         const body = (
                           <>
-                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-[#5B6CFF]/10 text-[#5B6CFF] text-[10px] font-semibold">
+                            <span className="shrink-0 px-1.5 py-0.5 rounded bg-accent/10 text-accent-strong text-[10px] font-semibold">
                               {r.page ? `p.${r.page}` : "—"}
                             </span>
                             <span className="text-[11px] text-foreground leading-snug">{highlight(r.snippet)}</span>
@@ -234,10 +234,10 @@ export function DocModal({
               </div>
             )}
 
-            <div className="flex-1 my-3 overflow-hidden rounded-2xl bg-background border border-border flex flex-col">
+            <div className="flex-1 my-3 overflow-hidden rounded-lg bg-background border border-border flex flex-col">
               {docLoading ? (
                 <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted">
-                  <Loader2 className="w-7 h-7 text-[#5B6CFF] animate-spin" />
+                  <Loader2 className="w-7 h-7 text-accent-strong animate-spin" />
                   <span className="font-sans text-xs font-medium">Loading document viewer...</span>
                 </div>
               ) : docModalTab === "visual" ? (
@@ -247,11 +247,11 @@ export function DocModal({
                       key={`${docUrl}#${docPage}`}
                       data={`${docUrl}#${docPage ? `page=${docPage}&` : ""}toolbar=1&navpanes=0`}
                       type="application/pdf"
-                      className="w-full h-full rounded-2xl"
+                      className="w-full h-full rounded-lg"
                     >
                       <iframe
                         src={`${docUrl}#${docPage ? `page=${docPage}&` : ""}toolbar=1`}
-                        className="w-full h-full rounded-2xl border-0"
+                        className="w-full h-full rounded-lg border-0"
                         title="PDF Visual Preview"
                       />
                     </object>
@@ -264,7 +264,7 @@ export function DocModal({
                       </div>
                       <button
                         onClick={() => handleViewDocument()}
-                        className="px-3 py-1.5 rounded-xl bg-[#5B6CFF] text-white text-xs font-medium hover:bg-[#4a5be8] cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg bg-accent text-white text-xs font-medium hover:bg-accent-hover cursor-pointer"
                       >
                         Retry Loading PDF
                       </button>
@@ -273,7 +273,7 @@ export function DocModal({
                 ) : docUrl && (currentDocument?.toLowerCase().endsWith(".png") || currentDocument?.toLowerCase().endsWith(".jpg") || currentDocument?.toLowerCase().endsWith(".jpeg") || currentDocument?.toLowerCase().endsWith(".webp")) ? (
                   <div className="flex-1 overflow-auto p-4 flex items-center justify-center">
                     {/* eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL, not optimizable by next/image */}
-                    <img src={docUrl} alt="Document" className="max-w-full max-h-full rounded-lg object-contain shadow-sm" />
+                    <img src={docUrl} alt="Document" className="max-w-full max-h-full rounded-lg object-contain" />
                   </div>
                 ) : docUrl && /\.(txt|docx?)$/i.test(currentDocument || "") ? (
                   <FileViewer key={docUrl} url={docUrl} name={currentDocument!} fallbackText={docText} />
@@ -308,7 +308,7 @@ export function DocModal({
               <span className="truncate max-w-[250px]">{currentDocument}</span>
               <button
                 onClick={() => setShowDocModal(false)}
-                className="px-4 py-2 rounded-xl bg-[#5B6CFF] hover:bg-[#4a5be8] text-white font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white font-medium transition-colors cursor-pointer"
               >
                 Done
               </button>

@@ -6,12 +6,12 @@
   --border: #E4E2DE;
   --foreground: #2B2B2E;
   --muted: #6B6B73;
-  --accent: #5B6CFF;
-  --accent-hover: #4a5be8;
-  --user-bubble: #E8EAFF;
+  --accent: #1F6F5C;
+  --accent-hover: #185A4A;
+  --user-bubble: #E3EEEA;
   --card: #FFFFFF;
   --heading: #1F1F23;
-  --accent-strong: #2435b8;
+  --accent-strong: #14503F;
 }
 
 /* Dark theme: toggled by the `dark` class on <html> (see ThemeToggle + the script in layout.tsx) */
@@ -22,10 +22,12 @@
   --border: #35353d;
   --foreground: #E8E8EC;
   --muted: #9A9AA6;
-  --user-bubble: #2A2F5C;
+  --user-bubble: #1F3A32;
   --card: #1C1C21;
   --heading: #F4F4F6;
-  --accent-strong: #AEB8FF;
+  --accent-strong: #8FD6BF;
+  --accent: #2F8F74;
+  --accent-hover: #3AA186;
 }
 
 @theme inline {
@@ -65,12 +67,3 @@ body {
   .reveal { animation: fade-up linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
 }
 @media (prefers-reduced-motion: reduce) { .reveal { animation: none; } }
-
-/* Landing page: ambient motion */
-@keyframes shimmer { to { background-position: 200% center; } }
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
-@keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(40px, 30px); } }
-.shimmer { animation: shimmer 6s linear infinite; }
-.blob { animation: drift 16s ease-in-out infinite; }
-.float { animation: fade-up .5s ease-out forwards, float 6s ease-in-out 1.5s infinite; }
-@media (prefers-reduced-motion: reduce) { .shimmer, .blob, .float { animation: none; } .float { opacity: 1; } }

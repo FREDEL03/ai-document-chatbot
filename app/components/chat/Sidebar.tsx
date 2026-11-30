@@ -68,7 +68,7 @@ export function Sidebar({
         {/* Brand / Logo */}
         <div className="p-5 border-b border-border flex items-center justify-between bg-card/50">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#5B6CFF] flex items-center justify-center shadow-md shadow-[#5B6CFF]/20 text-white">
+            <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-white">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
@@ -88,10 +88,10 @@ export function Sidebar({
         <div className="p-3.5 space-y-2 border-b border-border bg-card/40">
           <button
             onClick={handleNewChat}
-            className="w-full py-2.5 px-3 rounded-xl bg-card hover:bg-background text-foreground border border-border hover:border-[#5B6CFF]/40 font-semibold text-xs shadow-xs transition-all flex items-center justify-between cursor-pointer group"
+            className="w-full py-2.5 px-3 rounded-lg bg-card hover:bg-background text-foreground border border-border hover:border-accent/40 font-semibold text-xs transition-all flex items-center justify-between cursor-pointer group"
           >
             <span className="flex items-center gap-2">
-              <Plus className="w-4 h-4 text-[#5B6CFF] group-hover:rotate-90 transition-transform duration-200" />
+              <Plus className="w-4 h-4 text-accent-strong" />
               <span>New Chat</span>
             </span>
             <span className="text-[10px] bg-surface text-muted px-1.5 py-0.5 rounded font-mono">Clean</span>
@@ -100,7 +100,7 @@ export function Sidebar({
           <button
             onClick={openFileDialog}
             disabled={uploading || documents.length >= MAX_DOCS}
-            className="w-full py-2.5 px-3 rounded-xl bg-[#5B6CFF] hover:bg-[#4a5be8] text-white font-semibold text-xs shadow-md shadow-[#5B6CFF]/20 active:scale-[0.98] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full py-2.5 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
           >
             {uploading ? (
               <>
@@ -124,9 +124,9 @@ export function Sidebar({
 
           <button
             onClick={onOpenLibrary}
-            className="w-full py-2 px-3 rounded-xl bg-card hover:bg-background text-foreground border border-border hover:border-[#5B6CFF]/40 font-semibold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-2 px-3 rounded-lg bg-card hover:bg-background text-foreground border border-border hover:border-accent/40 font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Library className="w-3.5 h-3.5 text-[#5B6CFF]" />
+            <Library className="w-3.5 h-3.5 text-accent-strong" />
             Document Library
           </button>
 
@@ -141,7 +141,7 @@ export function Sidebar({
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="Or paste a webpage link"
                 disabled={addingUrl || documents.length >= MAX_DOCS}
-                className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-card border border-border focus:border-[#5B6CFF] focus:outline-none text-xs text-foreground placeholder-muted disabled:opacity-50"
+                className="w-full pl-8 pr-2 py-1.5 rounded-lg bg-card border border-border focus:border-accent focus:outline-none text-xs text-foreground placeholder-muted disabled:opacity-50"
               />
             </div>
             <button
@@ -179,10 +179,10 @@ export function Sidebar({
                 {documents.map((doc) => (
                   <div
                     key={doc.id}
-                    className="p-2.5 rounded-xl bg-card border border-border shadow-xs flex items-center justify-between gap-2 hover:border-[#5B6CFF]/30 transition-all group"
+                    className="p-2.5 rounded-lg bg-card border border-border flex items-center justify-between gap-2 hover:border-accent/30 transition-all group"
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <div className="w-7 h-7 rounded-lg bg-[#5B6CFF]/10 text-[#5B6CFF] flex items-center justify-center shrink-0">
+                      <div className="w-7 h-7 rounded-lg bg-accent/10 text-accent-strong flex items-center justify-center shrink-0">
                         <FileText className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -190,7 +190,7 @@ export function Sidebar({
                           {doc.name}
                         </p>
                         <span className="text-[10px] text-emerald-700 font-medium flex items-center gap-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                           Ready
                         </span>
                       </div>
@@ -200,7 +200,7 @@ export function Sidebar({
                       <button
                         type="button"
                         onClick={() => handleViewDocument(doc)}
-                        className="p-1 text-[#5B6CFF] hover:bg-[#5B6CFF]/10 rounded-md transition-colors cursor-pointer"
+                        className="p-1 text-accent-strong hover:bg-accent/10 rounded-md transition-colors cursor-pointer"
                         title="View document preview"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -220,7 +220,7 @@ export function Sidebar({
             ) : (
               <div
                 onClick={openFileDialog}
-                className="p-3 rounded-xl border border-dashed border-border text-center space-y-1 bg-card/60 hover:bg-card hover:border-[#5B6CFF]/40 transition-all cursor-pointer"
+                className="p-3 rounded-lg border border-dashed border-border text-center space-y-1 bg-card/60 hover:bg-card hover:border-accent/40 transition-all cursor-pointer"
               >
                 <div className="w-7 h-7 mx-auto rounded-full bg-surface flex items-center justify-center text-muted">
                   <FileText className="w-3.5 h-3.5" />
@@ -247,7 +247,7 @@ export function Sidebar({
                   value={historyQuery}
                   onChange={(e) => setHistoryQuery(e.target.value)}
                   placeholder="Search chats..."
-                  className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-card border border-border focus:border-[#5B6CFF] focus:outline-none text-xs text-foreground placeholder-muted"
+                  className="w-full pl-8 pr-7 py-1.5 rounded-lg bg-card border border-border focus:border-accent focus:outline-none text-xs text-foreground placeholder-muted"
                 />
                 {historyQuery && (
                   <button
@@ -263,11 +263,11 @@ export function Sidebar({
             )}
 
             {conversations.length === 0 ? (
-              <div className="px-2 py-3 text-center text-[11px] text-muted bg-card/40 rounded-xl border border-dashed border-border">
+              <div className="px-2 py-3 text-center text-[11px] text-muted bg-card/40 rounded-lg border border-dashed border-border">
                 No previous conversations
               </div>
             ) : matches.length === 0 ? (
-              <div className="px-2 py-3 text-center text-[11px] text-muted bg-card/40 rounded-xl border border-dashed border-border">
+              <div className="px-2 py-3 text-center text-[11px] text-muted bg-card/40 rounded-lg border border-dashed border-border">
                 No chats match &quot;{historyQuery}&quot;
               </div>
             ) : (
@@ -276,16 +276,16 @@ export function Sidebar({
                   <div
                     key={convo.id}
                     onClick={() => handleSelectConversation(convo)}
-                    className={`w-full p-2.5 rounded-xl text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer group ${
+                    className={`w-full p-2.5 rounded-lg text-left text-xs transition-all flex items-center justify-between gap-2 cursor-pointer group ${
                       currentConvoId === convo.id
-                        ? "bg-card border border-[#5B6CFF]/30 text-foreground shadow-xs font-semibold"
+                        ? "bg-card border border-accent/30 text-foreground font-semibold"
                         : "hover:bg-card/70 text-muted hover:text-foreground"
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0 flex-1">
                       <MessageSquare
                         className={`w-3.5 h-3.5 shrink-0 ${
-                          currentConvoId === convo.id ? "text-[#5B6CFF]" : "text-muted"
+                          currentConvoId === convo.id ? "text-accent-strong" : "text-muted"
                         }`}
                       />
                       <div className="min-w-0">
@@ -336,7 +336,7 @@ export function Sidebar({
             onClick={onShare}
             disabled={!canExport}
             title="Create a read-only link to this chat"
-            className="w-full py-2 px-3 rounded-lg text-xs font-medium text-[#5B6CFF] hover:bg-card transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full py-2 px-3 rounded-lg text-xs font-medium text-accent-strong hover:bg-card transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Share2 className="w-3.5 h-3.5" />
             Share chat link
