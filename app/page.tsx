@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
+import type { User } from "@supabase/supabase-js";
 import { FileText, Upload, Loader2, ExternalLink, Menu } from "lucide-react";
 import { getSupabaseClient } from "@/src/lib/supabase-client";
 import { authFetch } from "@/src/lib/auth-fetch";
@@ -21,21 +22,21 @@ import { MAX_DOCS } from "@/app/components/chat/types";
 import type { Message, UploadedDoc, Conversation, Lang } from "@/app/components/chat/types";
 import { LanguageSelect } from "@/app/components/LanguageSelect";
 
+const WELCOME_MESSAGE: Message = {
+  id: 1,
+  text: "👋 Hello! I'm DocuChat AI. You can chat with me freely, or upload a document (PDF, Word, Excel, PowerPoint, CSV, TXT, image) to ask questions about its content.",
+  sender: "ai",
+  timestamp: "Just now",
+};
+
 export default function Home() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
 
   const [message, setMessage] = useState("");
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 1,
-      text: "👋 Hello! I'm DocuChat AI. You can chat with me freely, or upload a document (PDF, Word, Excel, PowerPoint, CSV, TXT, image) to ask questions about its content.",
-      sender: "ai",
-      timestamp: "Just now",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
   const [loading, setLoading] = useState(false); // waiting for the first chunk (typing dots)
   const [generating, setGenerating] = useState(false); // request in flight, including while text streams
   const [lang, setLang] = useState<Lang>("auto");
@@ -44,6 +45,7 @@ export default function Home() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem("docuchat_lang");
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- must read localStorage after mount to keep hydration matching
       if (saved === "en" || saved === "fil") setLang(saved);
     } catch {}
   }, []);
@@ -80,60 +82,65 @@ export default function Home() {
   const [docModalTab, setDocModalTab] = useState<"visual" | "text">("visual");
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const viewReq = useRef(0); // id of the latest "view document" request, to drop stale responses
+
+  // Whenever the signed-in user changes (first load, login, logout, switching accounts),
+  // reset all per-user chat state and load that user's saved history. Without the reset,
+  // account A's chat would be saved under account B on a shared tab.
+  const loadedUid = useRef<string | null>(null);
+  const syncUser = (u: User | null) => {
+    setUser(u);
+    const uid = u?.id ?? null;
+    if (uid === loadedUid.current) return; // token refresh etc.: same user, keep state
+    loadedUid.current = uid;
+
+    setMessages([WELCOME_MESSAGE]);
+    setConversations([]);
+    setDocuments([]);
+    setCurrentDocument(null);
+    setCurrentDocumentId(null);
+    setDocUrl(null);
+    setDocText(null);
+    setCurrentConvoId(uid ? Date.now().toString() : "");
+    if (!uid) return;
+
+    try {
+      const parsed: Conversation[] = JSON.parse(localStorage.getItem(`docuchat_convos_${uid}`) ?? "[]");
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const latest = parsed[0];
+        setConversations(parsed);
+        setCurrentConvoId(latest.id);
+        setMessages(latest.messages);
+        if (Array.isArray(latest.documents)) {
+          setDocuments(latest.documents);
+          if (latest.documents.length > 0) {
+            setCurrentDocument(latest.documents[0].name);
+            setCurrentDocumentId(latest.documents[0].id);
+            setDocUrl(latest.documents[0].url || null);
+          }
+        }
+      }
+    } catch {}
+  };
 
   // Check active Supabase auth session and load user data
   useEffect(() => {
     try {
       const supabase = getSupabaseClient();
-      supabase.auth.getUser().then(({ data }: { data: any }) => {
-        const u = data?.user ?? null;
-        setUser(u);
+      supabase.auth.getUser().then(({ data }) => {
+        syncUser(data?.user ?? null);
         setAuthChecking(false);
-        if (u?.id) {
-          try {
-            // Load conversation history
-            const savedConvos = localStorage.getItem(`docuchat_convos_${u.id}`);
-            if (savedConvos) {
-              const parsed: Conversation[] = JSON.parse(savedConvos);
-              if (Array.isArray(parsed) && parsed.length > 0) {
-                setConversations(parsed);
-                const latest = parsed[0];
-                setCurrentConvoId(latest.id);
-                setMessages(latest.messages);
-                if (Array.isArray(latest.documents)) {
-                  setDocuments(latest.documents);
-                  if (latest.documents.length > 0) {
-                    setCurrentDocument(latest.documents[0].name);
-                    setCurrentDocumentId(latest.documents[0].id);
-                    setDocUrl(latest.documents[0].url || null);
-                  }
-                }
-                return;
-              }
-            }
-
-            // Fallback for first session
-            const newId = Date.now().toString();
-            setCurrentConvoId(newId);
-          } catch {}
-        }
       });
 
-      const { data: listener } = supabase.auth.onAuthStateChange((_event: any, session: any) => {
-        const u = session?.user ?? null;
-        setUser(u);
-        if (!u) {
-          setCurrentDocument(null);
-          setCurrentDocumentId(null);
-          setDocuments([]);
-          setConversations([]);
-        }
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        syncUser(session?.user ?? null);
       });
 
       return () => {
         listener?.subscription?.unsubscribe();
       };
     } catch {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- Supabase client failed to init: show the landing page
       setAuthChecking(false);
     }
   }, []);
@@ -152,6 +159,7 @@ export default function Home() {
       ? `Chat: ${documents[0].name}`
       : "New Conversation";
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- persists the active chat into the history list
     setConversations((prev) => {
       const existingIdx = prev.findIndex((c) => c.id === currentConvoId);
       const updatedItem: Conversation = {
@@ -254,7 +262,7 @@ export default function Home() {
       if (isJson || !response.body) {
         // Errors, mock replies and cached answers come back as JSON
         const raw = await response.text();
-        let data: any = {};
+        let data: { error?: string; answer?: string; cached?: boolean; sources?: Message["sources"] } = {};
         try {
           data = JSON.parse(raw);
         } catch {
@@ -290,7 +298,8 @@ export default function Home() {
           setMessages((prev) => prev.map((m) => (m.id === aiId ? { ...m, text: shown } : m)));
         }
       }
-    } catch (error: any) {
+    } catch (err) {
+      const error = err as Error;
       if (error?.name === "AbortError") return; // user pressed Stop: keep whatever text already arrived
       console.error("Chat error:", error);
       toast.error(error?.message || "Failed to process chat");
@@ -335,11 +344,11 @@ export default function Home() {
       }
 
       const toastId = toast.loading(`Uploading "${file.name}"...`);
+      const localBlob = URL.createObjectURL(file);
+      let keepBlob = false; // only used as the viewer URL when the server gave no signed URL
       try {
         const formData = new FormData();
         formData.append("file", file);
-
-        const localBlob = URL.createObjectURL(file);
 
         const response = await authFetch("/api/upload", {
           method: "POST",
@@ -347,7 +356,13 @@ export default function Home() {
         });
 
         const raw = await response.text();
-        let data: any = {};
+        let data: {
+          error?: string;
+          documentId?: string;
+          signedUrl?: string;
+          imageReadFailed?: boolean;
+          extracted?: boolean;
+        } = {};
         try {
           data = JSON.parse(raw);
         } catch {
@@ -363,10 +378,9 @@ export default function Home() {
           size: file.size,
         };
 
-        setDocuments((prev) => {
-          const exists = prev.some((d) => d.id === newDoc.id || d.name === newDoc.name);
-          return exists ? prev : [...prev, newDoc];
-        });
+        keepBlob = !data.signedUrl;
+        // Dedupe by id only: the server already stored this upload, so it must stay listed
+        setDocuments((prev) => (prev.some((d) => d.id === newDoc.id) ? prev : [...prev, newDoc]));
 
         setCurrentDocument(file.name);
         setCurrentDocumentId(newDoc.id);
@@ -379,8 +393,10 @@ export default function Home() {
         }
         successCount++;
         if (data.documentId && data.extracted) toSummarize.push({ id: data.documentId, name: file.name });
-      } catch (err: any) {
-        toast.error(`Failed to upload "${file.name}": ${err?.message || "Error"}`, { id: toastId });
+      } catch (err) {
+        toast.error(`Failed to upload "${file.name}": ${(err as Error)?.message || "Error"}`, { id: toastId });
+      } finally {
+        if (!keepBlob) URL.revokeObjectURL(localBlob);
       }
     }
 
@@ -417,8 +433,8 @@ export default function Home() {
       toast.dismiss(toastId);
       await uploadFiles([new File([data.text], data.name, { type: "text/plain" })]);
       return true;
-    } catch (err: any) {
-      toast.error(err?.message || "Could not read that page", { id: toastId });
+    } catch (err) {
+      toast.error((err as Error)?.message || "Could not read that page", { id: toastId });
       return false;
     }
   };
@@ -448,14 +464,10 @@ export default function Home() {
     }
   };
 
-  const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
-      if (acceptedFiles.length > 0) {
-        uploadFiles(acceptedFiles);
-      }
-    },
-    [documents, user?.id]
-  );
+  // Not memoized: uploadFiles reads current state (documents, language), so a stale closure would misbehave
+  const onDrop = (acceptedFiles: File[]) => {
+    if (acceptedFiles.length > 0) uploadFiles(acceptedFiles);
+  };
 
   const { getRootProps, getInputProps, isDragActive, open: openFileDialog } = useDropzone({
     onDrop,
@@ -616,11 +628,7 @@ export default function Home() {
       }
       const supabase = getSupabaseClient();
       await supabase.auth.signOut();
-      setUser(null);
-      setCurrentDocument(null);
-      setCurrentDocumentId(null);
-      setDocuments([]);
-      setConversations([]);
+      syncUser(null); // clears messages, documents and conversation id too
       setShowSignOutConfirm(false);
       toast.success("Signed out successfully");
     } finally {
@@ -634,10 +642,13 @@ export default function Home() {
     const targetId = docToView ? docToView.id : currentDocumentId;
     if (!targetName && !targetId) return;
 
+    // Only the latest click may fill the modal, and the previous doc's text must not linger
+    const req = ++viewReq.current;
+    setDocText(null);
     if (docToView) {
       setCurrentDocument(docToView.name);
       setCurrentDocumentId(docToView.id);
-      if (docToView.url) setDocUrl(docToView.url);
+      setDocUrl(docToView.url || null);
     }
 
     setShowDocModal(true);
@@ -653,8 +664,10 @@ export default function Home() {
       if (targetName) params.set("name", targetName);
 
       const res = await authFetch(`/api/document?${params.toString()}`);
+      if (req !== viewReq.current) return;
       if (res.ok) {
         const data = await res.json();
+        if (req !== viewReq.current) return;
         if (data.signedUrl) {
           setDocUrl(data.signedUrl);
           setDocuments((prev) =>
@@ -676,8 +689,10 @@ export default function Home() {
           if (user?.id) query = query.eq("user_id", user.id);
         }
         const { data } = await query.order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (req !== viewReq.current) return;
         if (data?.storage_path) {
           const { data: urlData } = await supabase.storage.from("documents").createSignedUrl(data.storage_path, 3600);
+          if (req !== viewReq.current) return;
           if (urlData?.signedUrl) setDocUrl(urlData.signedUrl);
         }
         if (data?.extracted_text) setDocText(data.extracted_text);

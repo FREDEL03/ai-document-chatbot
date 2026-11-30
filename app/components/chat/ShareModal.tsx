@@ -24,8 +24,8 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Could not load your shared links");
         if (!cancelled) setShares(data.shares);
-      } catch (err: any) {
-        if (!cancelled) setError(err?.message || "Could not load your shared links");
+      } catch (err) {
+        if (!cancelled) setError((err as Error)?.message || "Could not load your shared links");
       }
     })();
     return () => {
@@ -68,8 +68,8 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
       setShares((prev) => [{ id: data.id, title: title.slice(0, 80), created_at: new Date().toISOString() }, ...(prev ?? [])]);
       setError("");
       await copy(data.id);
-    } catch (err: any) {
-      toast.error(err?.message || "Could not create the link");
+    } catch (err) {
+      toast.error((err as Error)?.message || "Could not create the link");
     } finally {
       setCreating(false);
     }
@@ -85,8 +85,8 @@ export function ShareModal({ messages, documents, onClose }: { messages: Message
       if (!res.ok) throw new Error("Could not delete the link");
       setShares((prev) => prev?.filter((s) => s.id !== id) ?? prev);
       toast.info("Link deleted. It no longer works.");
-    } catch (err: any) {
-      toast.error(err?.message || "Could not delete the link");
+    } catch (err) {
+      toast.error((err as Error)?.message || "Could not delete the link");
     }
   };
 

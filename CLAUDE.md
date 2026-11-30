@@ -26,7 +26,7 @@ No test framework yet. Stack: Next.js 16 (App Router), React 19, Tailwind CSS v4
 - `app/api/summary` (summary + 3 suggested questions after upload), `doc-search` (keyword search in a document's chunks, with page), `fetch-url` (webpage → text, SSRF-safe), `transcribe` (audio → text via Gemini), `library` (list own documents, edit tags), `share` (create / list / revoke read-only chat links).
 - `app/s/[id]/page.tsx` – Public read-only page for a shared chat snapshot (no login, `noindex`). Wrapped in `<Suspense>` because `cacheComponents` is on.
 - `src/lib/` – `api-guard.ts` (auth + rate limit), `auth-fetch.ts` (client fetch with token), `embed.ts`, `chunk-text.ts`, `read-images.ts` (Gemini vision OCR), `extract-office.ts` (CSV/XLSX/PPTX), `safe-fetch.ts` (public-only HTTP fetch), `export-chat.ts` (Markdown / print-to-PDF), `record-audio.ts` (mic → WAV), `supabase-admin.ts` (service role, server only), `supabase-client.ts` (browser).
-- SQL (run manually in the Supabase SQL editor): `supabase-schema.sql`, `add-storage-policy.sql`, `add-vector-search.sql`, `update-match-chunks.sql` (only if `add-vector-search.sql` was run before page citations), `add-document-tags.sql` (library tags), `add-shared-chats.sql` (share links). The app degrades gracefully if the last two haven't been run.
+- SQL (run manually in the Supabase SQL editor): `supabase-schema.sql`, `add-storage-policy.sql`, `add-vector-search.sql`, `update-match-chunks.sql` (only if `add-vector-search.sql` was run before page citations), `add-document-tags.sql` (library tags), `add-shared-chats.sql` (share links), `add-indexes.sql` (indexes + locks `match_chunks` to the service role). The app degrades gracefully if the last two haven't been run.
 
 ## How the pieces work
 

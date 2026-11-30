@@ -47,8 +47,8 @@ export async function POST(request: NextRequest) {
     let page;
     try {
       page = await fetchPublicPage(parsed.toString());
-    } catch (err: any) {
-      return NextResponse.json({ error: `Could not open that link: ${err?.message || "unknown error"}` }, { status: 422 });
+    } catch (err) {
+      return NextResponse.json({ error: `Could not open that link: ${(err as Error)?.message || "unknown error"}` }, { status: 422 });
     }
 
     if (!/text\/(html|plain)|application\/xhtml/i.test(page.contentType)) {

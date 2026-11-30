@@ -33,13 +33,13 @@ function get(url: URL, timeoutMs: number, maxBytes: number): Promise<Page> {
         method: "GET",
         headers: { "user-agent": "DocuChatBot/1.0", accept: "text/html,text/plain;q=0.9,*/*;q=0.1" },
         // The address is checked at connect time, so DNS rebinding can't swap in a private IP after validation
-        lookup: ((host: string, opts: any, cb: any) => {
+        lookup: ((host: string, opts: dns.LookupOptions, cb: (...args: unknown[]) => void) => {
           dns.lookup(host, opts, (err, address, family) => {
             const list = Array.isArray(address) ? address : [{ address, family }];
-            if (!err && list.some((a: any) => isPrivateIp(a.address))) err = new Error("Blocked address") as any;
+            if (!err && list.some((a) => isPrivateIp(a.address))) err = new Error("Blocked address") as NodeJS.ErrnoException;
             cb(err, address, family);
           });
-        }) as any,
+        }) as net.LookupFunction,
       },
       (res) => {
         const chunks: Buffer[] = [];

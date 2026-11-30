@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import {
   Lock,
   Mail,
@@ -19,7 +20,7 @@ import { getSupabaseClient } from "@/src/lib/supabase-client";
 type AuthModalProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (user: any) => void;
+  onSuccess: (user: User) => void;
   initialMode?: "login" | "register";
 };
 
@@ -67,8 +68,8 @@ export function AuthModal({ isOpen, onClose, onSuccess, initialMode = "login" }:
           onClose();
         }
       }
-    } catch (err: any) {
-      setErrorMsg(err.message || "Authentication failed. Please verify your credentials.");
+    } catch (err) {
+      setErrorMsg((err as Error).message || "Authentication failed. Please verify your credentials.");
     } finally {
       setLoading(false);
     }

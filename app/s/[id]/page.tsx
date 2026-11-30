@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import ReactMarkdown from "react-markdown";
@@ -68,7 +69,7 @@ async function SharedChat({ params }: { params: Promise<{ id: string }> }) {
       </div>
 
       <footer className="pt-4 border-t border-border text-center text-xs text-muted">
-        This is a read-only copy. <a href="/" className="text-[#5B6CFF] font-medium hover:underline">Try DocuChat AI</a>
+        This is a read-only copy. <Link href="/" className="text-[#5B6CFF] font-medium hover:underline">Try DocuChat AI</Link>
       </footer>
     </div>
   );

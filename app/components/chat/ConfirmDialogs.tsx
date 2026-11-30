@@ -112,7 +112,7 @@ export function ConfirmDialogs({
             <div>
               <h3 className="text-base font-semibold text-foreground">Remove uploaded file?</h3>
               <p className="text-xs text-muted mt-1 break-all">
-                Are you sure you want to remove <span className="font-semibold text-foreground">"{fileToDelete.name}"</span>?
+                Are you sure you want to remove <span className="font-semibold text-foreground">&quot;{fileToDelete.name}&quot;</span>?
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2.5 pt-2">

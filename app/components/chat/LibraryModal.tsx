@@ -38,8 +38,8 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
           setDocs(data.documents);
           setTagsEnabled(data.tagsEnabled);
         }
-      } catch (err: any) {
-        if (!cancelled) setError(err?.message || "Could not load your library");
+      } catch (err) {
+        if (!cancelled) setError((err as Error)?.message || "Could not load your library");
       }
     })();
     return () => {
@@ -57,8 +57,8 @@ export function LibraryModal({ documents, maxDocs, onAdd, onClose }: LibraryModa
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Could not save tags");
       setDocs((prev) => prev?.map((d) => (d.id === doc.id ? { ...d, tags: data.tags } : d)) ?? prev);
-    } catch (err: any) {
-      toast.error(err?.message || "Could not save tags");
+    } catch (err) {
+      toast.error((err as Error)?.message || "Could not save tags");
     }
   };
 

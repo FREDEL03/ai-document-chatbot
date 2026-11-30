@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import type { User } from "@supabase/supabase-js";
 import type { UploadedDoc, Conversation } from "./types";
 import { MAX_DOCS } from "./types";
 import { FileText, Upload, Loader2, LogOut, X, Sparkles, RotateCcw, Eye, Plus, Trash2, MessageSquare, Download, Search, Link2, Library, Share2 } from "lucide-react";
 
 type SidebarProps = {
-  user: any;
+  user: User | null;
   sidebarOpen: boolean;
   setSidebarOpen: (v: boolean) => void;
   handleNewChat: () => void;
@@ -72,7 +73,7 @@ export function Sidebar({
             </div>
             <div>
               <h1 className="font-bold text-lg text-foreground tracking-tight">DocuChat AI</h1>
-              <p className="text-xs text-muted font-medium truncate max-w-[140px]">{user.email}</p>
+              <p className="text-xs text-muted font-medium truncate max-w-[140px]">{user?.email}</p>
             </div>
           </div>
           <button

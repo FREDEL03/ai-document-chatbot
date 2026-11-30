@@ -14,8 +14,9 @@ export async function GET(request: NextRequest) {
 
     const supabase = getSupabaseAdmin();
     const cols = "id, original_name, file_size, created_at";
+    type LibraryRow = { id: string; original_name: string; file_size: number; created_at: string; tags?: string[] | null };
     let tagsEnabled = true;
-    let { data, error }: { data: any[] | null; error: { code?: string } | null } = await supabase
+    let { data, error }: { data: LibraryRow[] | null; error: { code?: string } | null } = await supabase
       .from("documents")
       .select(`${cols}, tags`)
       .eq("user_id", auth.userId)
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       tagsEnabled,
-      documents: (data ?? []).map((d: any) => ({
+      documents: (data ?? []).map((d) => ({
         id: d.id,
         name: d.original_name,
         size: d.file_size,

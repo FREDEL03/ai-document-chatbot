@@ -62,10 +62,10 @@ export async function GET(request: NextRequest) {
       signedUrl,
       extractedText: data.extracted_text || "",
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Document fetch error:", error);
     return NextResponse.json(
-      { error: error?.message || "Internal server error" },
+      { error: (error as Error)?.message || "Internal server error" },
       { status: 500 }
     );
   }

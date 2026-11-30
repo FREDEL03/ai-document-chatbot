@@ -8,6 +8,31 @@ import { Send, Paperclip, Square, Mic, Loader2 } from "lucide-react";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { startRecorder } from "@/src/lib/record-audio";
 
+// Minimal Web Speech API typings (not in lib.dom)
+interface SpeechRec {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+type SpeechWindow = { SpeechRecognition?: new () => SpeechRec; webkitSpeechRecognition?: new () => SpeechRec };
+const speechCtor = () => {
+  const w = window as unknown as SpeechWindow;
+  return w.SpeechRecognition || w.webkitSpeechRecognition;
+};
+const savedVoice = () => {
+  try {
+    return localStorage.getItem("docuchat_voice");
+  } catch {
+    return null;
+  }
+};
+
 // Speech recognition language for each answer-language setting ("auto" follows the browser's language)
 const speechLang = (lang: Lang) => (lang === "fil" ? "fil-PH" : lang === "en" ? "en-US" : navigator.language || "en-US");
 
@@ -44,11 +69,13 @@ export function Composer({
   //  "native": the browser's Web Speech API (live text; Chrome/Edge/Safari)
   //  "record": record audio, transcribe on the server. Used when native is missing or its speech
   //            service fails (Brave, Firefox, blocked Google speech service => "network" error).
-  const [micSupported, setMicSupported] = useState(false);
-  const [mode, setMode] = useState<"native" | "record">("native");
+  const [micSupported] = useState(() => typeof window !== "undefined" && (!!speechCtor() || canRecord()));
+  const [mode, setMode] = useState<"native" | "record">(() =>
+    typeof window !== "undefined" && speechCtor() && savedVoice() !== "record" ? "native" : "record"
+  );
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
-  const recRef = useRef<any>(null); // native SpeechRecognition
+  const recRef = useRef<SpeechRec | null>(null); // native SpeechRecognition
   const recorderRef = useRef<Awaited<ReturnType<typeof startRecorder>> | null>(null);
   const autoStopRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const messageRef = useRef(message);
@@ -57,14 +84,6 @@ export function Composer({
   });
 
   useEffect(() => {
-    const w = window as any;
-    const hasNative = !!(w.SpeechRecognition || w.webkitSpeechRecognition);
-    let saved: string | null = null;
-    try {
-      saved = localStorage.getItem("docuchat_voice");
-    } catch {}
-    setMicSupported(hasNative || canRecord());
-    setMode(hasNative && saved !== "record" ? "native" : "record");
     return () => {
       recRef.current?.abort();
       recorderRef.current?.cancel();
@@ -105,8 +124,8 @@ export function Composer({
       if (!res.ok) throw new Error(data.error || "Transcription failed");
       if (data.text) appendSpoken(data.text);
       else toast.info("I didn't hear anything. Try again.");
-    } catch (err: any) {
-      toast.error(err?.message || "Voice input failed. Please try again.");
+    } catch (err) {
+      toast.error((err as Error)?.message || "Voice input failed. Please try again.");
     } finally {
       setTranscribing(false);
     }
@@ -121,20 +140,19 @@ export function Composer({
   }, [generating]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const startNative = () => {
-    const w = window as any;
-    const rec = new (w.SpeechRecognition || w.webkitSpeechRecognition)();
+    const rec = new (speechCtor()!)();
     rec.lang = speechLang(language);
     rec.interimResults = true;
     rec.continuous = false;
     const base = messageRef.current && !messageRef.current.endsWith(" ") ? messageRef.current + " " : messageRef.current;
     let switchedToRecording = false;
-    rec.onresult = (e: any) => {
-      const spoken = Array.from(e.results as ArrayLike<any>)
+    rec.onresult = (e) => {
+      const spoken = Array.from(e.results)
         .map((r) => r[0].transcript)
         .join("");
       setMessage(base + spoken);
     };
-    rec.onerror = (e: any) => {
+    rec.onerror = (e) => {
       if (e.error === "network" && canRecord()) {
         // The browser's speech service is unreachable: remember that and record + transcribe on the server instead
         switchedToRecording = true;

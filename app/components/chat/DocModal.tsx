@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import type { UploadedDoc } from "./types";
 import { FileViewer } from "@/app/components/FileViewer";
 import { authFetch } from "@/src/lib/auth-fetch";
@@ -34,10 +34,12 @@ export function DocModal({
   const docId = documents.find((d) => d.name === currentDocument)?.id;
 
   // Switching to another document makes the old results meaningless
-  useEffect(() => {
+  const [prevDocId, setPrevDocId] = useState(docId);
+  if (prevDocId !== docId) {
+    setPrevDocId(docId);
     setResults(null);
     setSearchError("");
-  }, [docId]);
+  }
 
   const runSearch = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,9 +56,9 @@ export function DocModal({
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Search failed");
       setResults(data.results);
-    } catch (err: any) {
+    } catch (err) {
       setResults(null);
-      setSearchError(err?.message || "Search failed");
+      setSearchError((err as Error)?.message || "Search failed");
     } finally {
       setSearching(false);
     }
@@ -270,6 +272,7 @@ export function DocModal({
                   )
                 ) : docUrl && (currentDocument?.toLowerCase().endsWith(".png") || currentDocument?.toLowerCase().endsWith(".jpg") || currentDocument?.toLowerCase().endsWith(".jpeg") || currentDocument?.toLowerCase().endsWith(".webp")) ? (
                   <div className="flex-1 overflow-auto p-4 flex items-center justify-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL, not optimizable by next/image */}
                     <img src={docUrl} alt="Document" className="max-w-full max-h-full rounded-lg object-contain shadow-sm" />
                   </div>
                 ) : docUrl && /\.(txt|docx?)$/i.test(currentDocument || "") ? (

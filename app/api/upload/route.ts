@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/src/lib/supabase-admin";
 import { chunkText } from "@/src/lib/chunk-text";
@@ -32,6 +33,11 @@ export async function POST(request: NextRequest) {
     if (auth instanceof NextResponse) return auth;
     const userId = auth.userId;
 
+    // Reject oversized bodies before formData() buffers them (+1 MB for multipart overhead)
+    if (Number(request.headers.get("content-length") ?? 0) > MAX_SIZE + 1024 * 1024) {
+      return NextResponse.json({ error: "File size exceeds 4.5 MB limit." }, { status: 413 });
+    }
+
     const supabaseAdmin = getSupabaseAdmin();
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -65,11 +71,10 @@ export async function POST(request: NextRequest) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    // Generate unique filename
-    const timestamp = Date.now();
-    const originalName = file.name.replace(/\s+/g, "_");
-    const filename = `${timestamp}_${originalName}`;
-    const filePath = filename; // store at root of bucket
+    // Storage key is user-prefixed and random: no user-controlled path characters, no cross-user collisions
+    const safeExt = ext.replace(/[^a-z0-9]/g, "").slice(0, 5);
+    const filename = `${Date.now()}_${file.name.replace(/[^\w.-]+/g, "_")}`;
+    const filePath = `${userId}/${randomUUID()}${safeExt ? `.${safeExt}` : ""}`;
 
     // Upload to Supabase Storage bucket "documents"
     const { error: storageError } = await supabaseAdmin.storage
@@ -83,7 +88,7 @@ export async function POST(request: NextRequest) {
       console.error("Supabase storage upload error:", storageError);
       console.error("Bucket: documents, path:", filePath);
       return NextResponse.json(
-        { error: `Failed to upload file to storage: ${storageError.message}` },
+        { error: "Failed to upload file to storage." },
         { status: 500 }
       );
     }
@@ -115,6 +120,11 @@ export async function POST(request: NextRequest) {
     }
 
     const documentId = docData.id;
+    // Don't leave an unreadable file behind in storage / the documents table
+    const discardUpload = async () => {
+      await supabaseAdmin.from("documents").delete().eq("id", documentId);
+      await supabaseAdmin.storage.from("documents").remove([filePath]);
+    };
     let extractedText = "";
     let chunks: string[] = [];
     let imageReadFailed = false;
@@ -125,33 +135,25 @@ export async function POST(request: NextRequest) {
     if (mime === "application/pdf") {
       // PDF text extraction (polyfill DOM globals for Node/Vercel serverless)
       try {
-        if (typeof (globalThis as any).DOMMatrix === "undefined") {
-          (globalThis as any).DOMMatrix = class DOMMatrix {
-            constructor(_init?: any) {}
-            multiply() { return this; }
-            multiplySelf() { return this; }
-            preMultiplySelf() { return this; }
-            translate() { return this; }
-            scale() { return this; }
-            invertSelf() { return this; }
-          };
-        }
-        if (typeof (globalThis as any).Path2D === "undefined") {
-          (globalThis as any).Path2D = class Path2D {
-            constructor(_init?: any) {}
-            addPath() {}
-          };
-        }
-        if (typeof (globalThis as any).ImageData === "undefined") {
-          (globalThis as any).ImageData = class ImageData {
-            constructor(_init?: any) {}
-          };
-        }
+        const g = globalThis as Record<string, unknown>;
+        g.DOMMatrix ??= class DOMMatrix {
+          multiply() { return this; }
+          multiplySelf() { return this; }
+          preMultiplySelf() { return this; }
+          translate() { return this; }
+          scale() { return this; }
+          invertSelf() { return this; }
+        };
+        g.Path2D ??= class Path2D {
+          addPath() {}
+        };
+        g.ImageData ??= class ImageData {};
 
         // Preload worker into memory to bypass Vercel filesystem missing module error
-        // @ts-ignore
+        // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+        // @ts-ignore no types for the worker entry
         const pdfjsWorker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
-        (globalThis as any).pdfjsWorker = pdfjsWorker;
+        g.pdfjsWorker = pdfjsWorker;
 
         const { PDFParse } = await import("pdf-parse");
         const parser = new PDFParse({ data: new Uint8Array(buffer) });
@@ -166,12 +168,10 @@ export async function POST(request: NextRequest) {
           pdfImageText = `[Image content: ${imageText.replace(/\s+/g, " ")}]`;
           extractedText += ` ${pdfImageText}`;
         }
-      } catch (pdfError: any) {
+      } catch (pdfError) {
         console.error("PDF extraction error:", pdfError);
-        return NextResponse.json(
-          { error: `Failed to extract text from PDF: ${pdfError?.message || "Unknown error"}` },
-          { status: 500 }
-        );
+        await discardUpload();
+        return NextResponse.json({ error: "Failed to extract text from this PDF." }, { status: 500 });
       }
     } else if (mime === "text/plain") {
       // Plain text
@@ -181,24 +181,24 @@ export async function POST(request: NextRequest) {
       const imageText = await readImages(buffer, mime);
       if (imageText === null) imageReadFailed = true;
       extractedText = (imageText ?? "").replace(/\s+/g, " ").trim();
-    } else if (mime.includes("wordprocessingml")) {
-      const mammoth = await import("mammoth");
-      extractedText = (await mammoth.extractRawText({ buffer })).value.replace(/\s+/g, " ").trim();
-    } else if (mime === "application/msword") {
-      // @ts-expect-error no types
-      const { default: WordExtractor } = await import("word-extractor");
-      extractedText = (await new WordExtractor().extract(buffer)).getBody().replace(/\s+/g, " ").trim();
-    } else if (ext === "csv" || ext === "xlsx" || ext === "pptx") {
-      // Row/slide structure is kept (newlines survive chunking) so tables stay readable
+    } else if (mime.includes("wordprocessingml") || mime === "application/msword" || ext === "csv" || ext === "xlsx" || ext === "pptx") {
       try {
-        extractedText = (
-          ext === "csv" ? extractCsv(buffer) : ext === "xlsx" ? await extractXlsx(buffer) : await extractPptx(buffer)
-        ).trim();
-      } catch (err: any) {
+        if (mime.includes("wordprocessingml")) {
+          const mammoth = await import("mammoth");
+          extractedText = (await mammoth.extractRawText({ buffer })).value.replace(/\s+/g, " ").trim();
+        } else if (mime === "application/msword") {
+          // @ts-expect-error no types
+          const { default: WordExtractor } = await import("word-extractor");
+          extractedText = (await new WordExtractor().extract(buffer)).getBody().replace(/\s+/g, " ").trim();
+        } else {
+          // Row/slide structure is kept (newlines survive chunking) so tables stay readable
+          extractedText = (
+            ext === "csv" ? extractCsv(buffer) : ext === "xlsx" ? await extractXlsx(buffer) : await extractPptx(buffer)
+          ).trim();
+        }
+      } catch (err) {
         console.error(`${ext} extraction error:`, err);
-        // Don't leave an unreadable file behind in storage / the documents table
-        await supabaseAdmin.from("documents").delete().eq("id", documentId);
-        await supabaseAdmin.storage.from("documents").remove([filePath]);
+        await discardUpload();
         return NextResponse.json(
           { error: `Could not read this ${ext.toUpperCase()} file (is it corrupted or password-protected?)` },
           { status: 422 }
@@ -235,6 +235,8 @@ export async function POST(request: NextRequest) {
 
         if (chunksError) {
           console.error("Supabase chunks insert error:", chunksError);
+          await discardUpload();
+          return NextResponse.json({ error: "Failed to index the document. Please try again." }, { status: 500 });
         } else {
           // Update document with extracted text and chunk count
           await supabaseAdmin

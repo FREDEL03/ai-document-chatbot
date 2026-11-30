@@ -24,18 +24,18 @@ export async function POST(request: NextRequest) {
     if (!Array.isArray(body.messages)) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
 
     // Whitelist fields and cap sizes: this content becomes publicly readable
-    const messages = body.messages.slice(0, MAX_MESSAGES).map((m: any) => ({
+    const messages = body.messages.slice(-MAX_MESSAGES).map((m: { sender?: unknown; text?: unknown; timestamp?: unknown; sources?: unknown }) => ({
       sender: m?.sender === "user" ? "user" : "ai",
       text: String(m?.text ?? "").slice(0, MAX_TEXT),
       timestamp: typeof m?.timestamp === "string" ? m.timestamp.slice(0, 20) : undefined,
       sources: Array.isArray(m?.sources)
-        ? m.sources.slice(0, 6).map((s: any) => ({
+        ? m.sources.slice(0, 6).map((s: { name?: unknown; p?: unknown }) => ({
             name: String(s?.name ?? "").slice(0, 120),
             p: Number.isInteger(s?.p) ? s.p : null,
           }))
         : undefined,
     }));
-    if (!messages.some((m: any) => m.sender === "user")) {
+    if (!messages.some((m: { sender: string }) => m.sender === "user")) {
       return NextResponse.json({ error: "There's nothing to share yet. Ask a question first." }, { status: 400 });
     }
     const title = String(body.title ?? "").replace(/\s+/g, " ").trim().slice(0, 80) || "Shared chat";
