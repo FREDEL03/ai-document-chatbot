@@ -24,6 +24,7 @@ export default function CallPage() {
   const onCall = useRef(false);
   const recorder = useRef<Awaited<ReturnType<typeof startRecorder>> | null>(null);
   const silent = useRef(0);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const pickedRef = useRef(picked);
   useEffect(() => {
     pickedRef.current = picked;
@@ -45,6 +46,8 @@ export default function CallPage() {
     recorder.current?.cancel();
     recorder.current = null;
     window.speechSynthesis.cancel();
+    audioRef.current?.pause();
+    audioRef.current = null;
   };
   useEffect(() => hangUp, []);
 
@@ -125,20 +128,38 @@ export default function CallPage() {
     }
   };
 
-  const speak = (text: string) => {
-    // Plain text only; short sentences keep Chrome from cutting long utterances
-    const parts = (
-      text
-        .replace(/```[\s\S]*?```/g, " ")
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-        .replace(/^\s*[-*+]\s+/gm, "")
-        .replace(/[*_#`>|]/g, "")
-        .match(/[^.!?\n]+[.!?]*/g) ?? []
-    )
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (!parts.length) return listen();
+  const speak = async (text: string) => {
+    // Plain text only
+    const plain = text
+      .replace(/```[\s\S]*?```/g, " ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s*[-*+]\s+/gm, "")
+      .replace(/[*_#`>|]/g, "")
+      .trim();
+    if (!plain) return listen();
     setStatus("Speaking...");
+    // Natural Gemini voice first; the browser voice is the fallback if that fails
+    try {
+      const res = await authFetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: plain }),
+      });
+      if (!res.ok) throw new Error("tts");
+      const url = URL.createObjectURL(await res.blob());
+      if (!onCall.current) return URL.revokeObjectURL(url);
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      audio.onended = audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        listen();
+      };
+      return void (await audio.play());
+    } catch {
+      if (!onCall.current) return;
+    }
+    // Short sentences keep Chrome from cutting long utterances
+    const parts = (plain.match(/[^.!?\n]+[.!?]*/g) ?? []).map((x) => x.trim()).filter(Boolean);
     window.speechSynthesis.cancel();
     // Use a Filipino voice only if the device has one; otherwise the default voice reads Taglish fine
     const fil = window.speechSynthesis.getVoices().find((v) => /^(fil|tl)/i.test(v.lang));
