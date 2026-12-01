@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
     const ai = new GoogleGenAI({ apiKey });
     const res = await ai.models.generateContent({
       model: "gemini-2.5-flash-preview-tts",
-      contents: `Say this in a warm, upbeat, casual tone like a young Filipino friend chatting on the phone: ${text.trim().slice(0, MAX_CHARS)}`,
+      contents: `Say quickly, casual and upbeat:${text.trim().slice(0, MAX_CHARS)}`,
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Leda" } } },

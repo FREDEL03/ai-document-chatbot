@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Phone, PhoneOff, ArrowLeft, FileText, Loader2, Check, Square } from "lucide-react";
+import { Phone, PhoneOff, ArrowLeft, FileText, Loader2, Check, Square, Mic } from "lucide-react";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { getSupabaseClient } from "@/src/lib/supabase-client";
 import { startRecorder } from "@/src/lib/record-audio";
@@ -29,6 +29,11 @@ export default function CallPage() {
   const abortRef = useRef<AbortController | null>(null);
   const recorder = useRef<Awaited<ReturnType<typeof startRecorder>> | null>(null);
   const silent = useRef(0);
+  const [ptt, setPtt] = useState(false); // push-to-talk: the mic is only on while the button is held
+  const pttRef = useRef(false);
+  const held = useRef(false);
+  const holdRec = useRef<Awaited<ReturnType<typeof startRecorder>> | null>(null);
+  const idle = () => (pttRef.current ? "Hold the button to talk" : "Listening...");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const pickedRef = useRef(picked);
   useEffect(() => {
@@ -53,7 +58,7 @@ export default function CallPage() {
     audioRef.current = null;
     window.speechSynthesis.cancel();
     busy.current = false;
-    if (onCall.current) setStatus("Listening...");
+    if (onCall.current) setStatus(idle());
   };
 
   const hangUp = () => {
@@ -62,6 +67,9 @@ export default function CallPage() {
     setStatus(null);
     recorder.current?.cancel();
     recorder.current = null;
+    holdRec.current?.cancel();
+    holdRec.current = null;
+    held.current = false;
   };
   useEffect(() => hangUp, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -72,8 +80,69 @@ export default function CallPage() {
     } else listen();
   };
 
+  // Transcribe a finished recording and ask the AI
+  const send = async (rec: NonNullable<typeof recorder.current>) => {
+    try {
+      const form = new FormData();
+      form.append("audio", await rec.stop(), "voice.wav");
+      form.append("language", localStorage.getItem("docuchat_lang") || "auto");
+      const res = await authFetch("/api/transcribe", { method: "POST", body: form });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Transcription failed");
+      if (!onCall.current) return;
+      if (!data.text) {
+        if (pttRef.current) {
+          toast.info("I didn't catch that. Hold the button and try again.");
+          setStatus(idle());
+        }
+        return;
+      }
+      silent.current = 0;
+      ask(data.text);
+    } catch (err) {
+      hangUp();
+      toast.error((err as Error).message || "Call ended: voice input failed.");
+    }
+  };
+
+  const pressStart = async () => {
+    if (!onCall.current || held.current) return;
+    held.current = true;
+    interrupt();
+    try {
+      const rec = await startRecorder();
+      if (!held.current || !onCall.current) return rec.cancel(); // released before the mic opened
+      holdRec.current = rec;
+      setStatus("Listening...");
+    } catch {
+      held.current = false;
+      toast.error("Couldn't access the microphone. Allow it in your browser's site settings.");
+    }
+  };
+
+  const pressEnd = () => {
+    if (!held.current) return;
+    held.current = false;
+    const rec = holdRec.current;
+    holdRec.current = null;
+    if (!rec) return;
+    setStatus("Thinking...");
+    send(rec);
+  };
+
+  const switchMode = () => {
+    const next = !pttRef.current;
+    pttRef.current = next;
+    setPtt(next);
+    if (next) {
+      recorder.current?.cancel();
+      recorder.current = null;
+      if (!busy.current) setStatus(idle());
+    } else listen();
+  };
+
   const listen = async () => {
-    if (!onCall.current) return;
+    if (!onCall.current || pttRef.current) return;
     try {
       const rec = await startRecorder({
         quietMs: 900,
@@ -87,20 +156,7 @@ export default function CallPage() {
             return busy.current ? listen() : quiet();
           }
           listen(); // keep the mic open for the next question while this one is processed
-          try {
-            const form = new FormData();
-            form.append("audio", await rec.stop(), "voice.wav");
-            form.append("language", localStorage.getItem("docuchat_lang") || "auto");
-            const res = await authFetch("/api/transcribe", { method: "POST", body: form });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || "Transcription failed");
-            if (!onCall.current || !data.text) return;
-            silent.current = 0;
-            ask(data.text);
-          } catch (err) {
-            hangUp();
-            toast.error((err as Error).message || "Call ended: voice input failed.");
-          }
+          send(rec);
         },
       });
       recorder.current = rec;
@@ -137,6 +193,7 @@ export default function CallPage() {
     new Promise<void>((resolve) => {
       if (url) {
         const audio = new Audio(url);
+        audio.playbackRate = 1.15; // the voice is a bit slow; pitch is preserved
         audioRef.current = audio;
         audio.onended = audio.onerror = () => {
           URL.revokeObjectURL(url);
@@ -177,7 +234,7 @@ export default function CallPage() {
       playing = false;
       if (streamDone && !queue.length && alive()) {
         busy.current = false;
-        setStatus("Listening...");
+        setStatus(idle());
       }
     };
     const enqueue = (sentence: string) => {
@@ -205,6 +262,7 @@ export default function CallPage() {
       });
       let shown = "";
       let pending = "";
+      let sent = 0;
       const add = (chunk: string) => {
         if (!alive()) return;
         shown += chunk;
@@ -214,8 +272,12 @@ export default function CallPage() {
             : [...l, { id: aiId, who: "ai", text: shown.trimStart() }]
         );
         pending += chunk;
-        for (let m = pending.match(/^([\s\S]*?[.!?\n])\s+/); m; m = pending.match(/^([\s\S]*?[.!?\n])\s+/)) {
+        // The first voice request goes out at the first comma/sentence end (~20+ chars) so the AI starts talking sooner
+        for (;;) {
+          const m = pending.match(sent ? /^([\s\S]*?[.!?\n])\s+/ : /^([\s\S]{20,}?[.!?,;:\n])\s+/);
+          if (!m) break;
           enqueue(m[1]);
+          sent++;
           pending = pending.slice(m[0].length);
         }
       };
@@ -249,7 +311,7 @@ export default function CallPage() {
     onCall.current = true;
     silent.current = 0;
     setLines([]);
-    setStatus("Listening...");
+    setStatus(idle());
     listen();
   };
 
@@ -328,11 +390,27 @@ export default function CallPage() {
             </div>
             <p className="mt-5 text-lg font-medium text-heading" aria-live="polite">{status}</p>
             <p className="text-xs text-muted mt-1">{docs?.filter((d) => picked.includes(d.id)).map((d) => d.name).join(", ") || "General chat"}</p>
+            {ptt && (
+              <button
+                onPointerDown={pressStart}
+                onPointerUp={pressEnd}
+                onPointerLeave={pressEnd}
+                onPointerCancel={pressEnd}
+                onContextMenu={(e) => e.preventDefault()}
+                className="mt-6 w-40 h-40 rounded-full bg-accent hover:bg-accent-hover active:scale-95 text-white font-medium shadow-lg select-none touch-none cursor-pointer transition-transform flex flex-col items-center justify-center gap-1"
+              >
+                <Mic className="w-8 h-8" aria-hidden />
+                <span className="text-sm">{status === "Listening..." ? "Release to send" : "Hold to talk"}</span>
+              </button>
+            )}
             {(status === "Speaking..." || status === "Thinking...") && (
               <button onClick={interrupt} className="mt-6 flex items-center gap-2 rounded-full bg-foreground hover:bg-heading text-background px-6 py-2.5 text-sm font-medium cursor-pointer transition-colors">
                 <Square className="w-4 h-4 fill-current" aria-hidden />Stop answer
               </button>
             )}
+            <button onClick={switchMode} className="mt-4 text-xs text-muted hover:text-accent-strong underline cursor-pointer">
+              {ptt ? "Switch to hands-free" : "Switch to push-to-talk"}
+            </button>
             <button onClick={hangUp} className="mt-4 flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 text-white px-7 py-3 font-medium shadow-lg shadow-red-600/20 cursor-pointer transition-colors">
               <PhoneOff className="w-5 h-5" aria-hidden />End call
             </button>
