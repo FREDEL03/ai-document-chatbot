@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Phone, PhoneOff, ArrowLeft, FileText, Loader2 } from "lucide-react";
+import { Phone, PhoneOff, ArrowLeft, FileText, Loader2, Check } from "lucide-react";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { getSupabaseClient } from "@/src/lib/supabase-client";
 import { startRecorder } from "@/src/lib/record-audio";
@@ -156,65 +156,91 @@ export default function CallPage() {
   const toggle = (id: string) =>
     setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < MAX_DOCS ? [...p, id] : p));
 
+  const live = status !== null;
+  const tone = status === "Speaking..." ? "bg-green-500" : status === "Thinking..." ? "bg-amber-500" : "bg-accent";
+
   return (
-    <main className="min-h-screen bg-background text-foreground flex flex-col items-center px-4 py-6">
-      <div className="w-full max-w-xl">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent-strong">
+    <main className="min-h-screen bg-gradient-to-b from-accent/10 via-background to-background text-foreground flex flex-col items-center px-4 py-6">
+      <div className="w-full max-w-xl flex flex-col flex-1">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent-strong self-start">
           <ArrowLeft className="w-4 h-4" aria-hidden />Back to chat
         </Link>
 
-        <h1 className="text-2xl font-semibold text-heading mt-4">Call DocuChat AI</h1>
-        <p className="text-sm text-muted mt-1">Pick up to {MAX_DOCS} documents, start the call, and just talk. Headphones recommended.</p>
-
-        {status === null && (
+        {!live && (
           <>
-            <div className="mt-5 rounded-lg border border-border bg-card divide-y divide-border max-h-64 overflow-y-auto">
-              {docs === null ? (
-                <div className="p-4 text-sm text-muted flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Loading documents...</div>
-              ) : docs.length === 0 ? (
-                <div className="p-4 text-sm text-muted">No documents yet. Upload one in the chat first (or call without a document for general questions).</div>
-              ) : (
-                docs.map((d) => (
-                  <label key={d.id} className="flex items-center gap-3 px-4 py-2.5 text-sm cursor-pointer hover:bg-surface">
-                    <input type="checkbox" checked={picked.includes(d.id)} onChange={() => toggle(d.id)} className="accent-[var(--accent)]" />
-                    <FileText className="w-4 h-4 text-muted shrink-0" aria-hidden />
-                    <span className="truncate">{d.name}</span>
-                  </label>
-                ))
-              )}
+            <div className="text-center mt-8">
+              <div className="mx-auto w-16 h-16 rounded-2xl bg-accent/15 border border-accent/30 flex items-center justify-center">
+                <Phone className="w-7 h-7 text-accent-strong" aria-hidden />
+              </div>
+              <h1 className="text-3xl font-semibold text-heading mt-4">Call DocuChat AI</h1>
+              <p className="text-sm text-muted mt-2">Choose up to {MAX_DOCS} documents, then just talk. Headphones recommended.</p>
             </div>
+
+            <div className="mt-8 rounded-2xl border border-border bg-card shadow-sm overflow-hidden">
+              <div className="px-4 py-2.5 text-xs font-medium text-muted border-b border-border flex justify-between">
+                <span>Your documents</span>
+                <span>{picked.length}/{MAX_DOCS} selected</span>
+              </div>
+              <div className="max-h-72 overflow-y-auto divide-y divide-border">
+                {docs === null ? (
+                  <div className="p-5 text-sm text-muted flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin" />Loading documents...</div>
+                ) : docs.length === 0 ? (
+                  <div className="p-5 text-sm text-muted">No documents yet. Upload one in the chat first, or call without a document for general questions.</div>
+                ) : (
+                  docs.map((d) => {
+                    const on = picked.includes(d.id);
+                    return (
+                      <button
+                        key={d.id}
+                        type="button"
+                        onClick={() => toggle(d.id)}
+                        aria-pressed={on}
+                        className={`w-full flex items-center gap-3 px-4 py-3 text-sm text-left cursor-pointer transition-colors ${on ? "bg-accent/10" : "hover:bg-surface"}`}
+                      >
+                        <FileText className={`w-4 h-4 shrink-0 ${on ? "text-accent-strong" : "text-muted"}`} aria-hidden />
+                        <span className="truncate flex-1">{d.name}</span>
+                        {on && <Check className="w-4 h-4 text-accent-strong shrink-0" aria-hidden />}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+            </div>
+
             <button
               onClick={start}
               disabled={docs === null}
-              className="mt-5 w-full flex items-center justify-center gap-2 rounded-lg bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white py-3 font-medium cursor-pointer"
+              className="mt-6 w-full flex items-center justify-center gap-2 rounded-full bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white py-3.5 font-medium shadow-lg shadow-green-600/20 cursor-pointer transition-colors"
             >
-              <Phone className="w-5 h-5" aria-hidden />Start call{picked.length ? ` (${picked.length} doc${picked.length > 1 ? "s" : ""})` : ""}
+              <Phone className="w-5 h-5" aria-hidden />Start call{picked.length ? ` · ${picked.length} doc${picked.length > 1 ? "s" : ""}` : ""}
             </button>
           </>
         )}
 
-        {status !== null && (
-          <div className="mt-8 flex flex-col items-center">
-            <div
-              className={`w-28 h-28 rounded-full bg-accent/15 border border-accent/40 flex items-center justify-center ${
-                status === "Listening..." ? "animate-pulse" : ""
-              }`}
-            >
-              <Phone className="w-10 h-10 text-accent-strong" aria-hidden />
+        {live && (
+          <div className="mt-10 flex flex-col items-center">
+            <div className="relative w-36 h-36 flex items-center justify-center">
+              <span className={`absolute inset-0 rounded-full ${tone} opacity-20 ${status === "Thinking..." ? "animate-ping" : "animate-pulse"}`} />
+              <span className={`absolute inset-4 rounded-full ${tone} opacity-30`} />
+              <span className={`relative w-20 h-20 rounded-full ${tone} flex items-center justify-center text-white shadow-lg`}>
+                <Phone className="w-9 h-9" aria-hidden />
+              </span>
             </div>
-            <p className="mt-4 text-sm text-accent-strong" aria-live="polite">{status}</p>
-            <button onClick={hangUp} className="mt-5 flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 text-white px-6 py-3 font-medium cursor-pointer">
+            <p className="mt-5 text-lg font-medium text-heading" aria-live="polite">{status}</p>
+            <p className="text-xs text-muted mt-1">{docs?.filter((d) => picked.includes(d.id)).map((d) => d.name).join(", ") || "General chat"}</p>
+            <button onClick={hangUp} className="mt-6 flex items-center gap-2 rounded-full bg-red-600 hover:bg-red-700 text-white px-7 py-3 font-medium shadow-lg shadow-red-600/20 cursor-pointer transition-colors">
               <PhoneOff className="w-5 h-5" aria-hidden />End call
             </button>
           </div>
         )}
 
         {lines.length > 0 && (
-          <div className="mt-8 space-y-3">
+          <div className="mt-8 space-y-3 pb-6">
             {lines.map((l, i) => (
-              <div key={i} className={`text-sm rounded-lg px-4 py-2.5 ${l.who === "you" ? "bg-accent/10 ml-8" : "bg-card border border-border mr-8"}`}>
-                <span className="block text-[11px] text-muted mb-0.5">{l.who === "you" ? "You" : "DocuChat AI"}</span>
-                <span className="whitespace-pre-wrap">{l.text}</span>
+              <div key={i} className={`flex ${l.who === "you" ? "justify-end" : "justify-start"}`}>
+                <div className={`max-w-[85%] text-sm rounded-2xl px-4 py-2.5 ${l.who === "you" ? "bg-accent text-white rounded-br-sm" : "bg-card border border-border rounded-bl-sm"}`}>
+                  <span className="whitespace-pre-wrap">{l.text}</span>
+                </div>
               </div>
             ))}
           </div>
