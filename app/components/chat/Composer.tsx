@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { toast } from "sonner";
 import type { Message, UploadedDoc, Lang } from "./types";
 import { MAX_DOCS } from "./types";
-import { Send, Paperclip, Square, Mic, Loader2, Phone } from "lucide-react";
+import { Send, Paperclip, Square, Mic, Loader2 } from "lucide-react";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { startRecorder } from "@/src/lib/record-audio";
 
@@ -248,16 +247,6 @@ export function Composer({
                 disabled={generating}
                 className="flex-1 bg-transparent px-3 py-2 text-sm sm:text-base text-foreground placeholder-muted focus:outline-none disabled:opacity-60"
               />
-
-              {!generating && (
-                <Link
-                  href="/call"
-                  title="Open the voice call page"
-                  className="p-2.5 rounded-lg text-muted hover:text-accent-strong hover:bg-card transition-colors cursor-pointer shrink-0"
-                >
-                  <Phone className="w-5 h-5" />
-                </Link>
-              )}
 
               {micSupported && !generating && (
                 <button
