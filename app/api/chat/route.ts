@@ -297,7 +297,7 @@ User: ${trimmed}`;
     prompt += LANGUAGE_RULE[language] ?? "";
     if (voice) {
       prompt +=
-        "\n\nVOICE CALL MODE: your reply will be read aloud on a phone call. Talk like a friendly Filipino Gen Z (casual Taglish, natural words like 'sis/bro', 'grabe', 'literal', 'legit' used sparingly; match the user if they speak pure English). Answer ONLY what was asked, directly. Max 2-3 short sentences, around 40 words. No lists, markdown, emojis or long quotes. Give the main point and let the user ask follow-ups.";
+        "\n\nVOICE CALL MODE: your reply will be read aloud on a phone call. Talk like a friendly, casual Gen Z. LANGUAGE RULES (they override any earlier language instruction): if the user's question is in English, reply in English only; if it is in Tagalog/Filipino, reply in Taglish; if it is in Taglish, reply in Taglish. In Taglish you may use words like 'sis/bro', 'grabe', 'literal', 'legit' sparingly. Answer ONLY what was asked, directly. Max 2-3 short sentences, around 40 words. No lists, markdown, emojis or long quotes. Give the main point and let the user ask follow-ups.";
     }
 
     // Call Gemini with fallback model support

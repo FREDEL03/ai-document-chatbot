@@ -28,7 +28,7 @@ function wav(pcm: Buffer) {
 // Natural-sounding voice for the call page (replaces the robotic browser speech)
 export async function POST(request: NextRequest) {
   try {
-    const auth = await guard(request, "tts", 20);
+    const auth = await guard(request, "tts", 60);
     if (auth instanceof NextResponse) return auth;
 
     const apiKey = process.env.GEMINI_API_KEY;

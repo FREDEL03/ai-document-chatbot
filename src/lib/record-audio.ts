@@ -32,7 +32,12 @@ async function toWav(blob: Blob): Promise<Blob> {
 }
 
 /** Start recording the microphone. `stop()` resolves with a WAV blob; `cancel()` discards the recording. */
-export async function startRecorder(opts?: { onSilence?: (heardSpeech: boolean) => void }) {
+export async function startRecorder(opts?: {
+  onSilence?: (heardSpeech: boolean) => void;
+  onSpeech?: () => void; // fires once, when speech first crosses the level
+  level?: () => number; // loudness bar for "speech" (default 8)
+  quietMs?: number; // silence that ends an utterance (default 1200)
+}) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   const rec = new MediaRecorder(stream);
   const chunks: Blob[] = [];
@@ -56,10 +61,11 @@ export async function startRecorder(opts?: { onSilence?: (heardSpeech: boolean) 
     const timer = setInterval(() => {
       an.getByteTimeDomainData(buf);
       const now = Date.now();
-      if (Math.max(...buf.map((v) => Math.abs(v - 128))) > 8) {
+      if (Math.max(...buf.map((v) => Math.abs(v - 128))) > (opts.level?.() ?? 8)) {
+        if (!heard) opts.onSpeech?.();
         heard = true;
         quietSince = now;
-      } else if ((heard && now - quietSince > 1200) || (!heard && now - t0 > 8000)) {
+      } else if ((heard && now - quietSince > (opts.quietMs ?? 1200)) || (!heard && now - t0 > 8000)) {
         clearInterval(timer);
         opts.onSilence!(heard);
       }
