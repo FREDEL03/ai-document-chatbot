@@ -51,7 +51,6 @@ export async function POST(request: NextRequest) {
     }
 
     const { message, document: documentName, documentId, documentIds, documents: docsPayload, regenerate } = body;
-    const voice = body.voice === true; // spoken call: short, casual replies
     const language: string =
       typeof body.language === "string" && Object.hasOwn(LANGUAGE_RULE, body.language) ? body.language : "auto";
     if (typeof message !== "string") {
@@ -145,7 +144,7 @@ export async function POST(request: NextRequest) {
 
     // Check in-memory Q&A cache before document retrieval or AI generation
     const docIdentifiers = docItems.map((d) => d.id || d.name || "").filter(Boolean);
-    const cacheKey = buildCacheKey(trimmed, docIdentifiers, userId, voice ? `${language}:voice` : language);
+    const cacheKey = buildCacheKey(trimmed, docIdentifiers, userId, language);
 
     const cached = qaCache.get(cacheKey);
     // "Regenerate" skips the cache so the user gets a fresh answer (which then replaces the cached one)
@@ -295,10 +294,6 @@ User: ${trimmed}`;
     }
 
     prompt += LANGUAGE_RULE[language] ?? "";
-    if (voice) {
-      prompt +=
-        "\n\nVOICE CALL MODE: your reply will be read aloud on a phone call. Talk like a friendly, casual Gen Z. LANGUAGE RULES (they override any earlier language instruction): if the user's question is in English, reply in English only; if it is in Tagalog/Filipino, reply in Taglish; if it is in Taglish, reply in Taglish. In Taglish you may use words like 'sis/bro', 'grabe', 'literal', 'legit' sparingly. Answer ONLY what was asked, directly. Max 2-3 short sentences, around 40 words. No lists, markdown, emojis or long quotes. Give the main point and let the user ask follow-ups.";
-    }
 
     // Call Gemini with fallback model support
     const ai = new GoogleGenAI({ apiKey });

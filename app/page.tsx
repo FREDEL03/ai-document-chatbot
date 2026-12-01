@@ -4,13 +4,12 @@ import { useState, useRef, useEffect } from "react";
 import { useDropzone } from "react-dropzone";
 import { toast } from "sonner";
 import type { User } from "@supabase/supabase-js";
-import { FileText, Upload, Loader2, ExternalLink, Menu, Phone } from "lucide-react";
+import { FileText, Upload, Loader2, ExternalLink, Menu } from "lucide-react";
 import { getSupabaseClient } from "@/src/lib/supabase-client";
 import { authFetch } from "@/src/lib/auth-fetch";
 import { exportMarkdown, exportPdf } from "@/src/lib/export-chat";
 import { LandingPage } from "@/app/components/LandingPage";
 import { AuthModal } from "@/app/components/AuthModal";
-import Link from "next/link";
 import { ThemeToggle } from "@/app/components/ThemeToggle";
 import { Sidebar } from "@/app/components/chat/Sidebar";
 import { MessageList } from "@/app/components/chat/MessageList";
@@ -842,13 +841,6 @@ export default function Home() {
                   : "General Chat Mode"}
               </span>
             </div>
-            <Link
-              href="/call"
-              title="Voice call"
-              className="flex items-center gap-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white px-2.5 py-1.5 text-sm font-medium transition-colors"
-            >
-              <Phone className="w-4 h-4" aria-hidden /><span className="hidden sm:inline">Call</span>
-            </Link>
             <LanguageSelect value={lang} onChange={changeLang} />
             <ThemeToggle />
           </div>
