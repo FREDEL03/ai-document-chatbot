@@ -101,6 +101,7 @@ export default function CallPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           language: localStorage.getItem("docuchat_lang") || "auto",
+          voice: true,
           message: text,
           document: null,
           documentId: ids[0] ?? null,
@@ -139,8 +140,11 @@ export default function CallPage() {
     if (!parts.length) return listen();
     setStatus("Speaking...");
     window.speechSynthesis.cancel();
+    // Use a Filipino voice only if the device has one; otherwise the default voice reads Taglish fine
+    const fil = window.speechSynthesis.getVoices().find((v) => /^(fil|tl)/i.test(v.lang));
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
+      if (fil) u.voice = fil;
       if (i === parts.length - 1) u.onend = u.onerror = listen;
       window.speechSynthesis.speak(u);
     });
